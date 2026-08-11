@@ -190,6 +190,14 @@ mod startup_tests {
         );
     }
 
+    fn available_loopback_port() -> u16 {
+        StdTcpListener::bind(("127.0.0.1", 0))
+            .expect("temporary loopback listener")
+            .local_addr()
+            .expect("temporary loopback address")
+            .port()
+    }
+
     #[test]
     fn startup_rejects_occupied_p2p_listener_before_started_log() {
         let data_dir = tempfile::tempdir().expect("temporary data directory");
@@ -201,7 +209,7 @@ mod startup_tests {
             &[
                 ("VISION_DATA_DIR", data_dir.path().display().to_string()),
                 ("VISION_P2P_PORT", occupied_port.to_string()),
-                ("VISION_HTTP_PORT", "0".to_string()),
+                ("VISION_HTTP_PORT", available_loopback_port().to_string()),
                 ("VISION_SEED_PEERS", String::new()),
             ],
         );
@@ -210,7 +218,8 @@ mod startup_tests {
     #[test]
     fn startup_does_not_report_started_when_http_bind_fails() {
         let data_dir = tempfile::tempdir().expect("temporary data directory");
-        let occupied_listener = StdTcpListener::bind(("0.0.0.0", 0)).expect("occupied port");
+        let occupied_listener =
+            StdTcpListener::bind(("127.0.0.1", 0)).expect("occupied loopback port");
         let occupied_port = occupied_listener.local_addr().unwrap().port();
 
         assert_probe_fails_without_started_log(
@@ -219,6 +228,21 @@ mod startup_tests {
                 ("VISION_DATA_DIR", data_dir.path().display().to_string()),
                 ("VISION_P2P_PORT", "0".to_string()),
                 ("VISION_HTTP_PORT", occupied_port.to_string()),
+                ("VISION_SEED_PEERS", String::new()),
+            ],
+        );
+    }
+
+    #[test]
+    fn startup_rejects_invalid_http_port_before_started_log() {
+        let data_dir = tempfile::tempdir().expect("temporary data directory");
+
+        assert_probe_fails_without_started_log(
+            "invalid_http_port",
+            &[
+                ("VISION_DATA_DIR", data_dir.path().display().to_string()),
+                ("VISION_P2P_PORT", "7072".to_string()),
+                ("VISION_HTTP_PORT", "0".to_string()),
                 ("VISION_SEED_PEERS", String::new()),
             ],
         );

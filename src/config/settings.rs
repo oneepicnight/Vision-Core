@@ -94,6 +94,7 @@ pub struct Settings {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SettingsError {
+    InvalidHttpPort { value: String },
     InvalidBoolean { name: &'static str, value: String },
     InvalidAdvertisedHost { value: String },
     InvalidAdvertisedPort { value: String },
@@ -106,6 +107,10 @@ pub enum SettingsError {
 impl fmt::Display for SettingsError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::InvalidHttpPort { value } => write!(
+                formatter,
+                "invalid VISION_HTTP_PORT value {value:?}: expected a nonzero port"
+            ),
             Self::InvalidBoolean { name, value } => {
                 write!(formatter, "invalid {name} value {value:?}: expected true or false")
             }
@@ -161,15 +166,11 @@ impl Settings {
         let (p2p_advertised_host, p2p_advertised_port, p2p_advertised_port_auto) =
             parse_p2p_advertised_identity(raw.p2p_advertised_host, raw.p2p_advertised_port)?;
         let (p2p_port, p2p_auto_port) = parse_p2p_port(raw.p2p_port);
+        let http_port = parse_http_port(raw.http_port)?;
 
         Ok(Self {
             data_dir: raw.data_dir.unwrap_or_else(|| "./data".into()),
-            http_addr: format!(
-                "0.0.0.0:{}",
-                raw.http_port
-                    .and_then(|p| p.parse::<u16>().ok())
-                    .unwrap_or(DEFAULT_HTTP_PORT)
-            ),
+            http_addr: format!("127.0.0.1:{http_port}"),
             p2p_addr: format!("0.0.0.0:{}", p2p_port),
             p2p_auto_port,
             p2p_advertised_host,
@@ -192,6 +193,19 @@ impl Settings {
                 .unwrap_or(false),
             seed_peers: parse_seed_peers(raw.seed_peers)?,
         })
+    }
+}
+
+fn parse_http_port(raw: Option<String>) -> Result<u16, SettingsError> {
+    match raw {
+        None => Ok(DEFAULT_HTTP_PORT),
+        Some(value) if value.bytes().all(|byte| byte.is_ascii_digit()) => {
+            match value.parse::<u16>() {
+                Ok(port) if port > 0 => Ok(port),
+                _ => Err(SettingsError::InvalidHttpPort { value }),
+            }
+        }
+        Some(value) => Err(SettingsError::InvalidHttpPort { value }),
     }
 }
 
@@ -324,8 +338,8 @@ mod tests {
     use std::process::{Command, Output};
 
     use super::{
-        parse_explicit_bool, parse_miner_address, parse_seed_peers, Settings, SettingsError,
-        SettingsSource,
+        parse_explicit_bool, parse_http_port, parse_miner_address, parse_seed_peers, Settings,
+        SettingsError, SettingsSource,
     };
     use crate::config::constants::{DEFAULT_HTTP_PORT, DEFAULT_P2P_PORT, DEFAULT_SEED_PEERS};
 
@@ -496,12 +510,34 @@ mod tests {
     }
 
     #[test]
+    fn http_port_is_loopback_only_and_rejects_invalid_explicit_values() {
+        assert_eq!(parse_http_port(None).unwrap(), DEFAULT_HTTP_PORT);
+        assert_eq!(parse_http_port(Some("17070".to_string())).unwrap(), 17070);
+
+        for value in ["", "0", "+7070", "-1", " 7070 ", "not-a-port", "65536"] {
+            assert_eq!(
+                parse_http_port(Some(value.to_string())).unwrap_err(),
+                SettingsError::InvalidHttpPort {
+                    value: value.to_string()
+                }
+            );
+        }
+
+        let settings = Settings::from_source(&TestSettingsSource::with_values(&[(
+            "VISION_HTTP_PORT",
+            "17070",
+        )]))
+        .unwrap();
+        assert_eq!(settings.http_addr, "127.0.0.1:17070");
+    }
+
+    #[test]
     fn typed_settings_seam_preserves_defaults() {
         let settings = Settings::from_source(&TestSettingsSource::default())
             .expect("default settings should remain valid");
 
         assert_eq!(settings.data_dir, "./data");
-        assert_eq!(settings.http_addr, format!("0.0.0.0:{DEFAULT_HTTP_PORT}"));
+        assert_eq!(settings.http_addr, format!("127.0.0.1:{DEFAULT_HTTP_PORT}"));
         assert_eq!(settings.p2p_addr, format!("0.0.0.0:{DEFAULT_P2P_PORT}"));
         assert!(!settings.p2p_auto_port);
         assert_eq!(settings.p2p_advertised_host, None);
@@ -580,7 +616,7 @@ mod tests {
         .expect("valid P2P inputs should still load");
 
         assert_eq!(settings.data_dir, "");
-        assert_eq!(settings.http_addr, "0.0.0.0:17070");
+        assert_eq!(settings.http_addr, "127.0.0.1:17070");
         assert_eq!(settings.p2p_addr, format!("0.0.0.0:{DEFAULT_P2P_PORT}"));
         assert_eq!(
             settings.p2p_advertised_host,
@@ -694,6 +730,17 @@ mod tests {
     }
 
     #[test]
+    fn settings_reject_invalid_http_port_in_isolation() {
+        for value in ["", "0", "not-a-port", "65536"] {
+            assert_probe_rejected(
+                "invalid_http_port",
+                &[("VISION_HTTP_PORT", value)],
+                &format!("invalid VISION_HTTP_PORT value {value:?}: expected a nonzero port"),
+            );
+        }
+    }
+
+    #[test]
     fn settings_subprocess_probe() {
         let Ok(scenario) = std::env::var(SETTINGS_PROBE_SCENARIO) else {
             return;
@@ -709,7 +756,7 @@ mod tests {
         match scenario.as_str() {
             "defaults" => {
                 assert_eq!(settings.data_dir, "./data");
-                assert_eq!(settings.http_addr, format!("0.0.0.0:{DEFAULT_HTTP_PORT}"));
+                assert_eq!(settings.http_addr, format!("127.0.0.1:{DEFAULT_HTTP_PORT}"));
                 assert_eq!(settings.p2p_addr, format!("0.0.0.0:{DEFAULT_P2P_PORT}"));
                 assert_eq!(settings.p2p_advertised_host, None);
                 assert_eq!(settings.p2p_advertised_port, None);
@@ -728,7 +775,7 @@ mod tests {
             }
             "valid" => {
                 assert_eq!(settings.data_dir, "custom-data");
-                assert_eq!(settings.http_addr, "0.0.0.0:17070");
+                assert_eq!(settings.http_addr, "127.0.0.1:17070");
                 assert_eq!(settings.p2p_addr, "0.0.0.0:17072");
                 assert_eq!(
                     settings.p2p_advertised_host,
@@ -750,6 +797,9 @@ mod tests {
             }
             "empty_seed_override" => {
                 assert!(settings.seed_peers.is_empty());
+            }
+            "invalid_http_port" => {
+                panic!("invalid HTTP port unexpectedly produced settings")
             }
             unexpected => panic!("unexpected settings probe scenario: {unexpected}"),
         }

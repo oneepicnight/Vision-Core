@@ -1,34 +1,92 @@
 use axum::{
     extract::{Path, State},
+    http::StatusCode,
+    response::{IntoResponse, Response},
     Json,
 };
+use serde::Serialize;
 
-use crate::api::state::{
-    AccountBalanceSnapshot, AccountNonceSnapshot, NodeApiState, TransactionLookupSnapshot,
-};
+use crate::api::is_canonical_hex_32;
+use crate::api::state::NodeApiState;
 
 /// GET /balance/:address
 pub(crate) async fn get_balance(
     Path(address): Path<String>,
     State(state): State<NodeApiState>,
-) -> Json<AccountBalanceSnapshot> {
-    Json(state.balance_snapshot(&address).await)
+) -> Response {
+    if !is_canonical_hex_32(&address) {
+        return malformed_identifier_response(IdentifierKind::Address);
+    }
+
+    (StatusCode::OK, Json(state.balance_snapshot(&address).await)).into_response()
 }
 
 /// GET /nonce/:address
 pub(crate) async fn get_nonce(
     Path(address): Path<String>,
     State(state): State<NodeApiState>,
-) -> Json<AccountNonceSnapshot> {
-    Json(state.nonce_snapshot(&address).await)
+) -> Response {
+    if !is_canonical_hex_32(&address) {
+        return malformed_identifier_response(IdentifierKind::Address);
+    }
+
+    (StatusCode::OK, Json(state.nonce_snapshot(&address).await)).into_response()
 }
 
 /// GET /transaction/:txid
 pub(crate) async fn get_transaction(
     Path(txid): Path<String>,
     State(state): State<NodeApiState>,
-) -> Json<TransactionLookupSnapshot> {
-    Json(state.transaction_snapshot(&txid).await)
+) -> Response {
+    if !is_canonical_hex_32(&txid) {
+        return malformed_identifier_response(IdentifierKind::TransactionId);
+    }
+
+    (
+        StatusCode::OK,
+        Json(state.transaction_snapshot(&txid).await),
+    )
+        .into_response()
+}
+
+#[derive(Clone, Copy)]
+enum IdentifierKind {
+    Address,
+    TransactionId,
+}
+
+#[derive(Serialize)]
+struct ReadOnlyHttpError {
+    status: &'static str,
+    error: ReadOnlyHttpErrorDetail,
+}
+
+#[derive(Serialize)]
+struct ReadOnlyHttpErrorDetail {
+    code: &'static str,
+    message: &'static str,
+}
+
+fn malformed_identifier_response(kind: IdentifierKind) -> Response {
+    let (code, message) = match kind {
+        IdentifierKind::Address => (
+            "invalid_address",
+            "address must be exactly 64 lowercase hexadecimal characters",
+        ),
+        IdentifierKind::TransactionId => (
+            "invalid_transaction_id",
+            "transaction identifier must be exactly 64 lowercase hexadecimal characters",
+        ),
+    };
+
+    (
+        StatusCode::BAD_REQUEST,
+        Json(ReadOnlyHttpError {
+            status: "malformed_request",
+            error: ReadOnlyHttpErrorDetail { code, message },
+        }),
+    )
+        .into_response()
 }
 
 #[cfg(test)]
@@ -48,6 +106,7 @@ mod tests {
 
     use crate::{
         api::routes::api_router,
+        api::state::{AccountBalanceSnapshot, AccountNonceSnapshot, TransactionLookupSnapshot},
         chain::{
             accept::tests_helpers::coinbase_tx,
             snapshots::save_snapshot,
@@ -106,6 +165,11 @@ mod tests {
 
     fn temp_dir() -> TempDir {
         tempfile::tempdir().unwrap()
+    }
+
+    fn temp_state() -> ChainState {
+        let db = sled::Config::new().temporary(true).open().unwrap();
+        ChainState::empty(db)
     }
 
     fn settings_for(dir: &Path) -> Settings {
@@ -213,6 +277,18 @@ mod tests {
         (status, value)
     }
 
+    async fn router_raw_response(router: Router, uri: String) -> (StatusCode, String) {
+        let response = router
+            .oneshot(Request::builder().uri(uri).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        let status = response.status();
+        let bytes = body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        (status, String::from_utf8(bytes.to_vec()).unwrap())
+    }
+
     #[tokio::test]
     async fn balance_and_nonce_endpoints_return_canonical_state() {
         let dir = temp_dir();
@@ -268,6 +344,64 @@ mod tests {
                 nonce: 0
             }
         );
+    }
+
+    #[tokio::test]
+    async fn balance_and_nonce_use_the_same_account_existence_rule() {
+        let mut chain = temp_state();
+        let funded = signing_address(20);
+        let used_nonce = signing_address(21);
+        chain.balances.insert(funded.clone(), 42);
+        chain.nonces.insert(used_nonce.clone(), 3);
+
+        let router = api_router(api_state(Arc::new(Mutex::new(chain))));
+
+        for (address, expected_balance, expected_nonce) in [(funded, 42, 0), (used_nonce, 0, 3)] {
+            let (_, balance): (StatusCode, AccountBalanceSnapshot) =
+                router_response(router.clone(), format!("/balance/{address}")).await;
+            let (_, nonce): (StatusCode, AccountNonceSnapshot) =
+                router_response(router.clone(), format!("/nonce/{address}")).await;
+
+            assert_eq!(balance.address, address);
+            assert_eq!(nonce.address, address);
+            assert!(balance.exists);
+            assert!(nonce.exists);
+            assert_eq!(balance.balance, expected_balance);
+            assert_eq!(nonce.nonce, expected_nonce);
+        }
+    }
+
+    #[tokio::test]
+    async fn read_only_routes_reject_noncanonical_identifiers_without_echoing_them() {
+        let router = api_router(api_state(Arc::new(Mutex::new(temp_state()))));
+        let invalid_values = [
+            "A".repeat(64),
+            "a".repeat(63),
+            "a".repeat(65),
+            "g".repeat(64),
+        ];
+
+        for hostile in invalid_values {
+            for route in ["balance", "nonce"] {
+                let (status, body) =
+                    router_raw_response(router.clone(), format!("/{route}/{hostile}")).await;
+                assert_eq!(status, StatusCode::BAD_REQUEST);
+                assert_eq!(
+                    body,
+                    "{\"status\":\"malformed_request\",\"error\":{\"code\":\"invalid_address\",\"message\":\"address must be exactly 64 lowercase hexadecimal characters\"}}"
+                );
+                assert!(!body.contains(&hostile));
+            }
+
+            let (status, body) =
+                router_raw_response(router.clone(), format!("/transaction/{hostile}")).await;
+            assert_eq!(status, StatusCode::BAD_REQUEST);
+            assert_eq!(
+                body,
+                "{\"status\":\"malformed_request\",\"error\":{\"code\":\"invalid_transaction_id\",\"message\":\"transaction identifier must be exactly 64 lowercase hexadecimal characters\"}}"
+            );
+            assert!(!body.contains(&hostile));
+        }
     }
 
     #[tokio::test]
