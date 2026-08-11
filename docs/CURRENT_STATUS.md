@@ -2,7 +2,7 @@
 
 ## Status Date
 
-2026-08-01, America/New_York.
+2026-08-11, America/New_York.
 
 This file distinguishes the immutable v1.0.4 release tag from the current
 authoritative `main` development baseline. They must not be conflated.
@@ -21,14 +21,15 @@ Historical tags remain immutable. `vision-core-consensus-v1.0.3` and `vision-cor
 
 ## Current Development Line
 
-- Long-lived integration branch: `dev/p2p-session-stability-v104`
-- Current promoted code baseline:
-  `8686bbd44689538e53020e4a3d547d57f73949be`
-- Promoted code tree: `e98e831239d8d350448566c79e0d07a8fbfad25a`
-- Current `origin/main`: `a15509ddbd8aefcc748f6774016f74f8424d5445`
-- Current `origin/main` tree: `a4324e500ef80900dcb5fd770b7b58391d99006a`
-- Current local and remote integration baseline:
-  `a15509ddbd8aefcc748f6774016f74f8424d5445`
+- Active compatibility branch: `dev/wallet-core-compatibility-v104`
+- Vision Desktop compatibility base and current fetched `origin/main`:
+  `b7e06e119e3e2db289a044827b3b731aa0e6668d`
+- Compatibility-base tree: `662eb6caf2460562c18b8d6da0886aa3e335fbe3`
+- Wallet compatibility implementation commit:
+  `95308079618cd62990a39a601662bda13753e7ce`
+- Wallet compatibility review-correction commit:
+  `743c2771d453d6f14de4148310c2824e4b80cc0e`
+- Promotion status: local and unpushed pending independent review and remote CI.
 
 Configuration Hardening review uses short-lived per-tranche branches. Tranche
 4B was reviewed through pull request #7 and promoted to `main` by normal
@@ -79,6 +80,14 @@ Those historical counts are not presented as a rerun at the current tip.
 The sole ignored test is `node::bootstrap::tests::bootstrap_recovery_worker`.
 
 These totals describe the recorded developer-line validation. They are not copied forward as proof for a later commit; any changed candidate requires fresh validation.
+
+The local Vision Desktop wallet compatibility candidate records 580 passed,
+0 failed, and 1 ignored in the full locked release suite, plus 21 settings,
+4 startup, 7 API-state, 6 read-only API, 22 transaction, 43 VisionX, and 1
+focused watchdog test. The candidate declares wallet API schema version `3`
+independently of the Core package version and makes `VISION_HTTP_PORT` strict
+and loopback-only. Promotion and CI remain pending; these results do not
+describe `origin/main` until the candidate is reviewed and promoted.
 
 ## Warning Baseline
 
@@ -193,15 +202,18 @@ Warnings have been classified. The totals are not blanket authorization to delet
 
 ## Remaining Technical Debt
 
-- invalid HTTP/P2P ports and several non-P2P scalar settings can still silently
-  fall back to defaults or disabled values;
+- invalid P2P ports and several non-P2P scalar settings can still silently fall
+  back to defaults or disabled values; the wallet compatibility candidate
+  makes `VISION_HTTP_PORT` strict and fail-closed;
 - `VISION_CONFIG` is documented but not implemented;
 - `VISION_MINING_THREADS` is parsed but not consumed;
 - private-peer policy still defaults permissive when omitted, now as an
   explicit preserved policy rather than an invalid-value fallback;
-- HTTP error envelopes and status semantics are inconsistent;
+- HTTP error envelopes and status semantics outside the versioned wallet
+  boundary remain inconsistent;
 - `/peers` remains a stub;
-- no OpenAPI or declared API versioning policy exists;
+- no OpenAPI document exists, and APIs outside the Vision Desktop wallet
+  boundary do not yet have a declared versioning policy;
 - the Core router has no built-in authentication or TLS;
 - peer persistence ownership is unresolved;
 - transaction-gossip deduplication ownership is unresolved;
