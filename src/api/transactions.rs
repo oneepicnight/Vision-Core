@@ -259,12 +259,13 @@ pub(crate) fn submit_transaction(
     tx: Tx,
 ) -> TransactionSubmissionResult {
     let tx_id = canonical_tx_id(&tx);
+    let submitted_nonce = tx.nonce;
     let current_nonce = chain.nonce_of(&tx.sender_pubkey);
 
     match mempool.admit(tx, current_nonce) {
         Ok(decision) => TransactionSubmissionResult::Accepted(TransactionSubmissionAccepted {
             tx_id,
-            current_nonce,
+            current_nonce: submitted_nonce,
             decision,
         }),
         Err(error) => TransactionSubmissionResult::Rejected(TransactionSubmissionRejected {
@@ -373,6 +374,26 @@ mod tests {
         );
         assert!(mempool.has(&tx_id));
         assert_eq!(mempool.get(&tx_id), Some(tx));
+    }
+
+    #[test]
+    fn accepted_submission_reports_the_exact_submitted_nonce() {
+        let mut chain = temp_state();
+        let mempool = Mempool::new();
+        let tx = signed_transfer_tx(1, 6, 0, 1);
+        chain.nonces.insert(tx.sender_pubkey.clone(), 5);
+
+        let result = submit_transaction(&chain, &mempool, tx.clone());
+
+        assert!(matches!(
+            result,
+            TransactionSubmissionResult::Accepted(TransactionSubmissionAccepted {
+                current_nonce: 6,
+                decision: AdmissionDecision::Accept,
+                ..
+            })
+        ));
+        assert!(mempool.has(&canonical_tx_id(&tx)));
     }
 
     #[test]
@@ -509,6 +530,30 @@ mod tests {
             },
         );
         assert_eq!(mempool.len(), 1);
+    }
+
+    #[test]
+    fn desktop_tip_zero_never_replaces_an_existing_transaction() {
+        let chain = temp_state();
+        let mempool = Mempool::new();
+        let existing = signed_transfer_tx(1, 0, 0, 1);
+        let desktop_submission = signed_transfer_tx(1, 0, 0, 2);
+
+        assert!(matches!(
+            submit_transaction(&chain, &mempool, existing.clone()),
+            TransactionSubmissionResult::Accepted(_)
+        ));
+        assert_rejected_with(
+            submit_transaction(&chain, &mempool, desktop_submission.clone()),
+            MempoolAdmissionError::DuplicateSenderNonce {
+                sender_pubkey: desktop_submission.sender_pubkey,
+                nonce: 0,
+                existing_tip: 0,
+                new_tip: 0,
+            },
+        );
+        assert_eq!(mempool.len(), 1);
+        assert!(mempool.has(&canonical_tx_id(&existing)));
     }
 
     #[test]
@@ -708,6 +753,30 @@ mod http_tests {
     }
 
     #[tokio::test]
+    async fn accepted_http_response_reports_submitted_nonce() {
+        let chain = Arc::new(Mutex::new(temp_state()));
+        let mempool = Arc::new(Mempool::new());
+        let tx = signed_transfer_tx(1, 6, 0);
+        {
+            let mut chain_guard = chain.lock().await;
+            chain_guard.nonces.insert(tx.sender_pubkey.clone(), 5);
+        }
+        let state = NodeApiState::new(chain, mempool);
+        let tx_id = canonical_tx_id(&tx);
+
+        let (status, body) = submit_json(state, &serde_json::to_string(&tx).unwrap()).await;
+
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(
+            body,
+            format!(
+                "{{\"status\":\"accepted\",\"tx_id\":\"{}\",\"current_nonce\":6,\"decision\":{{\"kind\":\"accept\"}}}}",
+                tx_id
+            )
+        );
+    }
+
+    #[tokio::test]
     async fn invalid_signature_is_rejected_through_http() {
         let chain = Arc::new(Mutex::new(temp_state()));
         let mempool = Arc::new(Mempool::new());
@@ -754,6 +823,7 @@ mod http_tests {
 
         assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
         assert!(body.contains("\"code\":\"stale_nonce\""));
+        assert!(body.contains("\"current_nonce\":5"));
     }
 
     #[tokio::test]

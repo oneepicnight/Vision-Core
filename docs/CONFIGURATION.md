@@ -5,15 +5,16 @@ Vision-Core v1.0.4 reads runtime settings from environment variables when
 command-line configuration flags.
 
 Invalid values for several non-P2P scalar settings still fall back silently.
-`TOKIO_WORKER_THREADS`, `VISION_DATA_DIR`, and the promoted P2P identity and
-seed settings have explicit startup validation as documented below.
+`TOKIO_WORKER_THREADS`, `VISION_DATA_DIR`, `VISION_HTTP_PORT`, and the promoted
+P2P identity and seed settings have explicit startup validation as documented
+below.
 
 ## Variables
 
 | Variable | Type and example | Default | Invalid-value behavior | Consumed |
 | --- | --- | --- | --- | --- |
 | `VISION_DATA_DIR` | Path, e.g. `C:\vision-data` | `./data` | Empty, whitespace-only, padded, inaccessible, unwritable, file-valued, or unusable database locations fail before storage opens | Yes |
-| `VISION_HTTP_PORT` | `u16`, e.g. `7070` | `7070` | Non-numeric or out-of-range values silently use the default | Yes |
+| `VISION_HTTP_PORT` | Nonzero `u16`, e.g. `7070` | `127.0.0.1:7070` | Empty, malformed, zero, whitespace-padded, negative, or out-of-range values fail startup; the host is always literal IPv4 loopback | Yes |
 | `VISION_P2P_PORT` | `u16` or `auto` | `7072` | `auto` derives a stable high port from the routed local IP; other non-numeric or out-of-range values silently use the default | Yes |
 | `VISION_P2P_ADVERTISED_HOST` | Host/IP, e.g. `node.example.org` | unset | Empty or malformed values fail; if present, the advertised port is also required | Yes |
 | `VISION_P2P_ADVERTISED_PORT` | Nonzero `u16` or `auto` | unset | `auto` uses the resolved listen port; invalid, out-of-range, zero, or unpaired values fail | Yes |

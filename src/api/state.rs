@@ -3,6 +3,7 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use tokio::sync::Mutex;
 
+use crate::api::is_canonical_hex_32;
 use crate::api::mining::MiningInfoResponse;
 use crate::api::transactions::{
     submit_transaction as submit_transaction_service, TransactionSubmissionResult,
@@ -14,6 +15,8 @@ use crate::node::recovery::{RecoveryState, RecoveryStatusSnapshot};
 use crate::p2p::peer_manager::PeerManager;
 use crate::types::transaction::canonical_tx_id;
 use crate::types::Tx;
+
+pub(crate) const WALLET_STATUS_SCHEMA_VERSION: &str = "3";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub(crate) struct MiningStatusSnapshot {
@@ -157,6 +160,7 @@ impl NodeApiState {
             let (cached_state_root_height, cached_state_root) = chain
                 .cached_state_root
                 .as_ref()
+                .filter(|(_, root)| is_canonical_hex_32(root))
                 .map(|(height, root)| (Some(*height), Some(root.clone())))
                 .unwrap_or((None, None));
 
@@ -191,7 +195,9 @@ impl NodeApiState {
                 )
             })
             .unwrap_or((0, 0, 0, 0, 0, 0));
-        let recovery = self.recovery_state.snapshot();
+        let mut recovery = self.recovery_state.snapshot();
+        recovery.local_tip_hash = canonical_optional_hash(recovery.local_tip_hash);
+        recovery.remote_tip_hash = canonical_optional_hash(recovery.remote_tip_hash);
         let mining = self
             .miner_manager
             .as_ref()
@@ -208,7 +214,7 @@ impl NodeApiState {
             .unwrap_or_else(MiningStatusSnapshot::unavailable);
 
         NodeStatusSnapshot {
-            version: crate::config::constants::NODE_VERSION,
+            version: WALLET_STATUS_SCHEMA_VERSION,
             canonical_tip_height,
             canonical_tip_hash,
             cached_state_root_height,
@@ -253,7 +259,7 @@ impl NodeApiState {
         let chain = self.chain.lock().await;
         AccountBalanceSnapshot {
             address: address.to_string(),
-            exists: chain.balances.contains_key(address),
+            exists: account_exists(&chain, address),
             balance: chain.balance_of(address),
         }
     }
@@ -262,7 +268,7 @@ impl NodeApiState {
         let chain = self.chain.lock().await;
         AccountNonceSnapshot {
             address: address.to_string(),
-            exists: chain.nonces.contains_key(address),
+            exists: account_exists(&chain, address),
             nonce: chain.nonce_of(address),
         }
     }
@@ -368,6 +374,14 @@ impl NodeApiState {
     }
 }
 
+fn account_exists(chain: &ChainState, address: &str) -> bool {
+    chain.balances.contains_key(address) || chain.nonces.contains_key(address)
+}
+
+fn canonical_optional_hash(value: Option<String>) -> Option<String> {
+    value.filter(|hash| is_canonical_hex_32(hash))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -434,7 +448,7 @@ mod tests {
 
         let snapshot = state.status_snapshot().await;
 
-        assert_eq!(snapshot.version, crate::config::constants::NODE_VERSION);
+        assert_eq!(snapshot.version, WALLET_STATUS_SCHEMA_VERSION);
         assert_eq!(snapshot.canonical_tip_height, 1);
         assert_eq!(snapshot.canonical_tip_hash, expected_tip_hash);
         assert_eq!(snapshot.cached_state_root_height, Some(1));
@@ -535,11 +549,54 @@ mod tests {
         assert_eq!(snapshot.mining.recovery_state, "higher_work_recovery");
         assert!(!snapshot.mining.active);
         assert!(snapshot.mining.paused_reason.is_some());
+        assert_eq!(snapshot.recovery.local_tip_hash, None);
+        assert_eq!(snapshot.recovery.remote_tip_hash, None);
+    }
+
+    #[tokio::test]
+    async fn status_snapshot_preserves_only_canonical_recovery_hashes() {
+        let recovery = Arc::new(RecoveryState::new());
+        let local_hash = "ab".repeat(32);
+        let remote_hash = "12".repeat(32);
+        recovery.begin_higher_work_recovery(
+            "127.0.0.1:9009",
+            crate::p2p::protocol::ChainSummary::new(83, Some(local_hash.clone()), 1754),
+            crate::p2p::protocol::ChainSummary::new(81, Some(remote_hash.clone()), 1757),
+        );
+
+        let state = NodeApiState::new(Arc::new(Mutex::new(temp_state())), Arc::new(Mempool::new()))
+            .with_recovery_state(recovery);
+        let snapshot = state.status_snapshot().await;
+
+        assert_eq!(snapshot.recovery.local_tip_hash, Some(local_hash));
+        assert_eq!(snapshot.recovery.remote_tip_hash, Some(remote_hash));
+    }
+
+    #[tokio::test]
+    async fn status_snapshot_does_not_emit_noncanonical_optional_hashes() {
+        let chain = Arc::new(Mutex::new(temp_state()));
+        chain.lock().await.cached_state_root = Some((7, "NOT-A-HASH".to_string()));
+        let recovery = Arc::new(RecoveryState::new());
+        recovery.begin_higher_work_recovery(
+            "127.0.0.1:9009",
+            crate::p2p::protocol::ChainSummary::new(7, Some("short".to_string()), 20),
+            crate::p2p::protocol::ChainSummary::new(8, Some("F".repeat(64)), 21),
+        );
+
+        let snapshot = NodeApiState::new(chain, Arc::new(Mempool::new()))
+            .with_recovery_state(recovery)
+            .status_snapshot()
+            .await;
+
+        assert_eq!(snapshot.cached_state_root_height, None);
+        assert_eq!(snapshot.cached_state_root, None);
+        assert_eq!(snapshot.recovery.local_tip_hash, None);
+        assert_eq!(snapshot.recovery.remote_tip_hash, None);
     }
     #[test]
     fn status_snapshot_json_schema_is_deterministic() {
         let snapshot = NodeStatusSnapshot {
-            version: crate::config::constants::NODE_VERSION,
+            version: WALLET_STATUS_SCHEMA_VERSION,
             canonical_tip_height: 0,
             canonical_tip_hash: "00".repeat(32),
             cached_state_root_height: None,
@@ -560,7 +617,7 @@ mod tests {
             json,
             format!(
                 "{{\"version\":\"{}\",\"canonical_tip_height\":0,\"canonical_tip_hash\":\"{}\",\"cached_state_root_height\":null,\"cached_state_root\":null,\"mempool_size\":0,\"peer_count\":0,\"durable_peer_count\":0,\"active_inbound_sessions\":0,\"active_outbound_sessions\":0,\"transient_peer_count\":0,\"dialable_peer_count\":0,\"mining\":{{\"available\":false,\"active\":false,\"blocks_found\":0,\"recovery_state\":\"normal\",\"paused_reason\":null}},\"recovery\":{{\"state\":\"normal\",\"peer_addr\":null,\"local_height\":null,\"local_work\":null,\"local_tip_hash\":null,\"remote_height\":null,\"remote_work\":null,\"remote_tip_hash\":null,\"reason\":null}}}}",
-                crate::config::constants::NODE_VERSION,
+                WALLET_STATUS_SCHEMA_VERSION,
                 "00".repeat(32),
             )
         );

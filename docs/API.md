@@ -1,9 +1,11 @@
 # HTTP API
 
-This document records the v1.0.4 Axum router. The API is under active
-development and has no published compatibility guarantee.
+This document records the v1.0.4 Axum router. The five wallet routes described
+in [WALLET_CORE_API_CONTRACT.md](WALLET_CORE_API_CONTRACT.md) implement the
+versioned Vision Desktop compatibility boundary. Other routes remain under
+active development and have no published compatibility guarantee.
 
-The default listener is `0.0.0.0:7070`. Responses are JSON. There is no
+The default listener is `127.0.0.1:7070`. Responses are JSON. There is no
 authentication or TLS layer in the core router.
 
 ## Endpoints
@@ -12,9 +14,9 @@ authentication or TLS layer in the core router.
 | --- | --- | --- | --- | --- |
 | `GET` | `/status` | None | Node status snapshot | `200` |
 | `GET` | `/peers` | None | Array of peer entries | `200`; currently always an empty array |
-| `GET` | `/balance/:address` | Address path string | `{address, exists, balance}` | `200`, including unknown/malformed keys |
-| `GET` | `/nonce/:address` | Address path string | `{address, exists, nonce}` | `200`, including unknown/malformed keys |
-| `GET` | `/transaction/:txid` | Transaction ID path string | Lookup snapshot with location and optional transaction | `200`, including not-found |
+| `GET` | `/balance/:address` | Canonical account identifier | `{address, exists, balance}` | `200`; malformed identifiers return `400` |
+| `GET` | `/nonce/:address` | Canonical account identifier | `{address, exists, nonce}` | `200`; malformed identifiers return `400` |
+| `GET` | `/transaction/:txid` | Canonical transaction ID | Lookup snapshot with location and optional transaction | `200`; malformed identifiers return `400` |
 | `GET` | `/mining/info` | None | Mining/recovery snapshot | `200` |
 | `POST` | `/transactions` | Canonical signed `Tx` JSON | Admission response | `200`, `400`, or `422` |
 | `POST` | `/alpha/airdrop` | `{address, amount}` | Development funding response | Conditionally registered; `200`, `400`, `422`, or `500` |
@@ -23,8 +25,9 @@ authentication or TLS layer in the core router.
 
 `GET /status` returns the current snapshot defined by `NodeStatusSnapshot`,
 including chain identity and height, tip and state-root information, mempool and
-peer counts, mining status, and recovery status. Field additions or changes are
-not yet governed by an API-versioning policy.
+peer counts, mining status, and recovery status. The wallet status schema uses
+version `"3"` independently of the Vision-Core package version. Every hash in
+the response is either exactly 64 lowercase hexadecimal characters or `null`.
 
 ## Peers
 
@@ -55,9 +58,14 @@ Examples:
 {"address":"<path value>","exists":true,"nonce":7}
 ```
 
-Unknown or invalid-looking address strings are represented with `exists:
-false` and a zero value rather than a `400` or `404`. Clients must inspect
-`exists`.
+Addresses must be exactly 64 lowercase hexadecimal characters. Malformed,
+uppercase, short, long, or non-hexadecimal values return HTTP `400` with a
+fixed error that does not echo the request value. Unknown canonical addresses
+return `exists: false` and zero values.
+
+Both routes define account existence identically: an account exists when a
+balance entry or nonce entry exists. This includes funded accounts that have
+never spent and zero-balance accounts that have advanced a nonce.
 
 ## Transaction lookup
 
@@ -65,6 +73,10 @@ The response reports the requested ID, a location such as canonical or mempool,
 and optional transaction/block information as defined by
 `TransactionLookupSnapshot`. A missing transaction is represented in the JSON
 snapshot rather than by HTTP `404`.
+
+Transaction identifiers must be exactly 64 lowercase hexadecimal characters.
+Invalid identifiers return the fixed HTTP `400` malformed-request envelope and
+are not echoed.
 
 ## Mining information
 
@@ -121,8 +133,15 @@ A replacement includes `decision.kind = "replace"` and `evict_tx_id`.
 Malformed JSON returns HTTP `400`, status `malformed_request`, and an error
 object. Valid JSON rejected by admission returns HTTP `422`, status `rejected`,
 the canonical ID/current nonce where available, and an error object with a
-stable-looking code. These codes are tested but have not yet been declared a
-versioned public contract.
+tested code. The wallet contract initially treats no rejection code as a
+definitive proof that the exact signed envelope was never previously accepted.
+
+For an accepted response, `current_nonce` is the exact nonce from the submitted
+transaction. For a rejected response, it is the sender's current canonical
+chain nonce. The response `status` distinguishes these meanings. General Core
+clients retain higher-tip replacement behavior; a Vision Desktop transaction
+uses tip `0`, cannot replace an existing same-sender/same-nonce transaction,
+and rejects any response whose decision kind is `replace`.
 
 Current rejection codes include:
 
@@ -157,14 +176,15 @@ behavior is internally modeled as `404`, but because the router omits the route
 when disabled, ordinary disabled requests receive Axum's unmatched-route
 response instead.
 
-## Known inconsistencies
+## Known limitations outside the wallet contract
 
-- Read-only not-found results use HTTP `200`; mutation errors use `400`/`422`.
+- Canonical read-only not-found results use HTTP `200`; malformed identifiers
+  and mutation errors use `400`/`422`.
 - Error envelopes are separately implemented for transaction and alpha routes.
 - `/peers` advertises a response type but is not connected to live state.
 - The disabled alpha handler has a structured `404` branch, while normal router
   construction omits the route entirely.
-- No OpenAPI document or explicit API version currently exists.
+- No OpenAPI document exists.
 
-These are documented facts, not changes made by the developer-foundation
-tranche.
+These limitations remain outside the Vision Desktop wallet compatibility
+contract.
