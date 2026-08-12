@@ -46,6 +46,8 @@ impl Pool {
 /// When the pool is full, the oldest transaction is evicted to make room.
 pub struct Mempool {
     inner: std::sync::Arc<std::sync::Mutex<Pool>>,
+    #[cfg(test)]
+    admission_attempts: std::sync::atomic::AtomicUsize,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -64,6 +66,8 @@ impl Mempool {
     pub fn new() -> Self {
         Self {
             inner: std::sync::Arc::new(std::sync::Mutex::new(Pool::new())),
+            #[cfg(test)]
+            admission_attempts: std::sync::atomic::AtomicUsize::new(0),
         }
     }
 
@@ -88,6 +92,9 @@ impl Mempool {
         tx: Tx,
         current_nonce: u64,
     ) -> Result<AdmissionDecision, MempoolAdmissionError> {
+        #[cfg(test)]
+        self.admission_attempts
+            .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let mut p = self.inner.lock().unwrap();
         let pending: Vec<Tx> = p
             .order
@@ -108,6 +115,13 @@ impl Mempool {
         }
 
         Ok(decision)
+    }
+
+    /// Return the number of production admission-path invocations in this test.
+    #[cfg(test)]
+    pub(crate) fn admission_attempts(&self) -> usize {
+        self.admission_attempts
+            .load(std::sync::atomic::Ordering::Relaxed)
     }
 
     /// Check whether a canonical tx_id is present.

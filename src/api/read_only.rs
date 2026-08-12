@@ -106,7 +106,7 @@ mod tests {
     use super::*;
     use axum::{
         body::{self, Body},
-        http::{Request, StatusCode},
+        http::{Method, Request, StatusCode},
         Router,
     };
     use ed25519_dalek::{Signer, SigningKey};
@@ -120,12 +120,19 @@ mod tests {
         api::routes::api_router,
         api::state::{AccountBalanceSnapshot, AccountNonceSnapshot, TransactionLookupSnapshot},
         chain::{
-            accept::tests_helpers::coinbase_tx,
+            accept::{
+                apply_block, apply_coinbase_reward,
+                tests_helpers::{coinbase_tx, make_test_block},
+                AcceptResult,
+            },
             snapshots::save_snapshot,
             state::ChainState,
+            state_root::compute_state_root,
             storage::{persist_tip, store_block, store_height_index},
         },
         config::{constants::TARGET_BLOCK_TIME, settings::Settings},
+        mempool::Mempool,
+        pow::{visionx::historical_block_digest, VISIONX_PARAMS},
         types::{
             transaction::{
                 canonical_tx_id, canonical_unsigned_payload, simulate_tx_execution,
@@ -311,6 +318,251 @@ mod tests {
             content_type,
             String::from_utf8(bytes.to_vec()).unwrap(),
         )
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    enum LookupResultKind {
+        NotFound,
+        Pending,
+        Mined,
+    }
+
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    struct LookupRecord {
+        method: &'static str,
+        route: String,
+        tx_id: String,
+        request_number: usize,
+        observed_at: u64,
+        canonical_nonce: u64,
+        result: LookupResultKind,
+        submission_authority_invoked: bool,
+        admission_authority_invoked: bool,
+        signing_authority_invoked: bool,
+        replacement_authority_invoked: bool,
+    }
+
+    #[derive(Debug, Clone, PartialEq)]
+    struct LookupStateFingerprint {
+        canonical_blocks: Vec<String>,
+        canonical_index: std::collections::BTreeMap<String, u64>,
+        cumulative_work: std::collections::BTreeMap<String, u128>,
+        side_blocks: Vec<String>,
+        balances: std::collections::BTreeMap<String, u128>,
+        nonces: std::collections::BTreeMap<String, u64>,
+        cached_state_root: Option<(u64, String)>,
+        mempool_ids: Vec<String>,
+        mempool_transactions: Vec<Tx>,
+    }
+
+    #[derive(Default)]
+    struct LookupRecorder {
+        records: Vec<LookupRecord>,
+        explicit_admissions: usize,
+        explicit_submissions: usize,
+        signing_operations: usize,
+        replacement_operations: usize,
+    }
+
+    impl LookupRecorder {
+        fn admit(&mut self, mempool: &Mempool, tx: Tx, current_nonce: u64) {
+            self.explicit_admissions += 1;
+            let decision = mempool
+                .admit(tx, current_nonce)
+                .expect("wallet transaction should pass normal mempool admission");
+            assert_eq!(decision, crate::mempool::AdmissionDecision::Accept);
+        }
+
+        async fn observe(
+            &mut self,
+            router: Router,
+            chain: &Arc<Mutex<ChainState>>,
+            mempool: &Mempool,
+            tx_id: &str,
+            sender: &str,
+            observed_at: u64,
+        ) -> TransactionLookupSnapshot {
+            let before = lookup_state_fingerprint(chain, mempool).await;
+            let authority_before = (
+                mempool.admission_attempts(),
+                self.explicit_submissions,
+                self.signing_operations,
+                self.replacement_operations,
+            );
+            let route = format!("/transaction/{tx_id}");
+            let (status, snapshot): (StatusCode, TransactionLookupSnapshot) =
+                router_response_with_method(router, Method::GET, route.clone()).await;
+            assert_eq!(status, StatusCode::OK);
+            let authority_after = (
+                mempool.admission_attempts(),
+                self.explicit_submissions,
+                self.signing_operations,
+                self.replacement_operations,
+            );
+            let after = lookup_state_fingerprint(chain, mempool).await;
+            assert_eq!(after, before, "GET lookup must not mutate chain or mempool");
+            assert_eq!(authority_after, authority_before);
+
+            let result = if !snapshot.found {
+                LookupResultKind::NotFound
+            } else if snapshot.block_hash.is_some() {
+                LookupResultKind::Mined
+            } else {
+                LookupResultKind::Pending
+            };
+            let canonical_nonce = chain.lock().await.nonce_of(sender);
+            self.records.push(LookupRecord {
+                method: "GET",
+                route,
+                tx_id: tx_id.to_string(),
+                request_number: self.records.len() + 1,
+                observed_at,
+                canonical_nonce,
+                result,
+                submission_authority_invoked: authority_after.1 != authority_before.1,
+                admission_authority_invoked: authority_after.0 != authority_before.0,
+                signing_authority_invoked: authority_after.2 != authority_before.2,
+                replacement_authority_invoked: authority_after.3 != authority_before.3,
+            });
+            snapshot
+        }
+    }
+
+    async fn router_response_with_method<T: DeserializeOwned>(
+        router: Router,
+        method: Method,
+        uri: String,
+    ) -> (StatusCode, T) {
+        let response = router
+            .oneshot(
+                Request::builder()
+                    .method(method)
+                    .uri(uri)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let status = response.status();
+        let bytes = body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        (status, serde_json::from_slice(&bytes).unwrap())
+    }
+
+    async fn lookup_state_fingerprint(
+        chain: &Arc<Mutex<ChainState>>,
+        mempool: &Mempool,
+    ) -> LookupStateFingerprint {
+        let chain = chain.lock().await;
+        let mut side_blocks: Vec<String> = chain.side_blocks.keys().cloned().collect();
+        side_blocks.sort();
+        let mempool_ids = mempool.list_ids();
+        let mempool_transactions = mempool_ids
+            .iter()
+            .filter_map(|tx_id| mempool.get(tx_id))
+            .collect();
+        LookupStateFingerprint {
+            canonical_blocks: chain
+                .blocks
+                .iter()
+                .map(|block| block.hash().to_string())
+                .collect(),
+            canonical_index: chain
+                .canon_index
+                .iter()
+                .map(|(hash, height)| (hash.clone(), *height))
+                .collect(),
+            cumulative_work: chain.cumulative_work.clone(),
+            side_blocks,
+            balances: chain.balances.clone(),
+            nonces: chain.nonces.clone(),
+            cached_state_root: chain.cached_state_root.clone(),
+            mempool_ids,
+            mempool_transactions,
+        }
+    }
+
+    fn rehash_test_block(block: &mut Block) {
+        block.header.tx_root = block.compute_tx_root();
+        block.header.pow_hash.clear();
+        let epoch = VISIONX_PARAMS.epoch(block.header.number);
+        let digest = historical_block_digest(&VISIONX_PARAMS, epoch, &block.header)
+            .expect("test block VisionX digest should build");
+        block.header.pow_hash = hex::encode(digest);
+        block.weight = block.txs.len() as u64;
+    }
+
+    struct TestBlockSpec<'a> {
+        parent_hash: &'a str,
+        height: u64,
+        timestamp: u64,
+        slot: u8,
+        miner: &'a str,
+        extra_txs: Vec<Tx>,
+    }
+
+    fn production_valid_test_block(
+        spec: TestBlockSpec<'_>,
+        balances: &std::collections::BTreeMap<String, u128>,
+        nonces: &std::collections::BTreeMap<String, u64>,
+    ) -> (Block, TxExecutionState) {
+        let mut block = make_test_block(spec.parent_hash, spec.height, spec.timestamp, spec.slot);
+        block.header.miner = spec.miner.to_string();
+        block.txs.extend(spec.extra_txs);
+        let mut state =
+            TxExecutionState::from_balances_and_nonces(balances.clone(), nonces.clone());
+        for tx in block.txs.iter().skip(1) {
+            simulate_tx_execution(&mut state, tx).expect("test transaction should execute");
+        }
+        apply_coinbase_reward(&mut state, spec.miner, spec.height)
+            .expect("test block should credit its coinbase reward");
+        block.header.state_root = compute_state_root(&state.balances, &state.nonces)
+            .expect("test block should compute its state root");
+        rehash_test_block(&mut block);
+        (block, state)
+    }
+
+    fn assert_exact_signed_envelope(actual: &Tx, expected: &Tx, expected_id: &str) {
+        assert_eq!(canonical_tx_id(actual), expected_id);
+        assert_eq!(actual, expected);
+        assert_eq!(actual.sender_pubkey, expected.sender_pubkey);
+        assert_eq!(actual.nonce, expected.nonce);
+        assert_eq!(actual.args, expected.args);
+        assert_eq!(actual.tip, expected.tip);
+        assert_eq!(actual.fee_limit, expected.fee_limit);
+        assert_eq!(actual.sig, expected.sig);
+
+        let actual_args: CashTransferArgs = serde_json::from_slice(&actual.args).unwrap();
+        let expected_args: CashTransferArgs = serde_json::from_slice(&expected.args).unwrap();
+        assert_eq!(actual_args, expected_args);
+    }
+
+    async fn funded_wallet_chain(sender: &str) -> (ChainState, Block, u64) {
+        let mut chain = temp_state();
+        let genesis = crate::genesis::genesis_block();
+        assert_eq!(
+            apply_block(&mut chain, &genesis, None),
+            AcceptResult::CanonExtension { height: 0 }
+        );
+        let timestamp = genesis.header.timestamp + TARGET_BLOCK_TIME;
+        let (funding, _) = production_valid_test_block(
+            TestBlockSpec {
+                parent_hash: genesis.hash(),
+                height: 1,
+                timestamp,
+                slot: 0x41,
+                miner: sender,
+                extra_txs: Vec::new(),
+            },
+            &chain.balances,
+            &chain.nonces,
+        );
+        assert_eq!(
+            apply_block(&mut chain, &funding, None),
+            AcceptResult::CanonExtension { height: 1 }
+        );
+        (chain, funding, timestamp)
     }
 
     #[tokio::test]
@@ -519,5 +771,319 @@ mod tests {
         assert!(!missing.found);
         assert_eq!(missing.block_hash, None);
         assert_eq!(missing.tx, None);
+    }
+
+    #[tokio::test]
+    async fn wallet_lookup_tracks_unknown_pending_mined_and_reorg_pending() {
+        let sender = signing_address(7);
+        let recipient = signing_address(8);
+        let tx = transfer_tx(7, 0, &recipient, 25_000, 0, MIN_CASH_TRANSFER_FEE_LIMIT);
+        let tx_id = canonical_tx_id(&tx);
+        assert_exact_signed_envelope(&tx, &tx, &tx_id);
+
+        let (chain, funding_block, funding_timestamp) = funded_wallet_chain(&sender).await;
+        let funded_balances = chain.balances.clone();
+        let funded_nonces = chain.nonces.clone();
+        let mempool = Arc::new(Mempool::new());
+        let chain = Arc::new(Mutex::new(chain));
+        let router = api_router(NodeApiState::new(chain.clone(), mempool.clone()));
+        let mut recorder = LookupRecorder::default();
+
+        let unknown = recorder
+            .observe(router.clone(), &chain, &mempool, &tx_id, &sender, 10)
+            .await;
+        assert_eq!(
+            unknown,
+            TransactionLookupSnapshot {
+                tx_id: tx_id.clone(),
+                found: false,
+                block_hash: None,
+                block_height: None,
+                tx_index: None,
+                tx: None,
+            }
+        );
+
+        recorder.admit(&mempool, tx.clone(), 0);
+        let pending = recorder
+            .observe(router.clone(), &chain, &mempool, &tx_id, &sender, 20)
+            .await;
+        assert!(pending.found);
+        assert_eq!(pending.tx_id, tx_id);
+        assert_eq!(pending.block_hash, None);
+        assert_eq!(pending.block_height, None);
+        assert_eq!(pending.tx_index, None);
+        assert_exact_signed_envelope(pending.tx.as_ref().unwrap(), &tx, &tx_id);
+
+        let mined_block = {
+            let chain = chain.lock().await;
+            production_valid_test_block(
+                TestBlockSpec {
+                    parent_hash: funding_block.hash(),
+                    height: 2,
+                    timestamp: funding_timestamp + TARGET_BLOCK_TIME,
+                    slot: 0x42,
+                    miner: &"0".repeat(64),
+                    extra_txs: vec![tx.clone()],
+                },
+                &chain.balances,
+                &chain.nonces,
+            )
+            .0
+        };
+        {
+            let mut chain = chain.lock().await;
+            assert_eq!(
+                apply_block(&mut chain, &mined_block, None),
+                AcceptResult::CanonExtension { height: 2 }
+            );
+        }
+        mempool.remove_confirmed(std::slice::from_ref(&tx_id));
+        let mined = recorder
+            .observe(router.clone(), &chain, &mempool, &tx_id, &sender, 30)
+            .await;
+        assert!(mined.found);
+        assert_eq!(mined.tx_id, tx_id);
+        assert_eq!(mined.block_hash.as_deref(), Some(mined_block.hash()));
+        assert_eq!(mined.block_height, Some(2));
+        assert_eq!(mined.tx_index, Some(1));
+        assert_exact_signed_envelope(mined.tx.as_ref().unwrap(), &tx, &tx_id);
+
+        let (side_two, side_two_state) = production_valid_test_block(
+            TestBlockSpec {
+                parent_hash: funding_block.hash(),
+                height: 2,
+                timestamp: funding_timestamp + TARGET_BLOCK_TIME,
+                slot: 0x52,
+                miner: &"1".repeat(64),
+                extra_txs: Vec::new(),
+            },
+            &funded_balances,
+            &funded_nonces,
+        );
+        let (side_three, _) = production_valid_test_block(
+            TestBlockSpec {
+                parent_hash: side_two.hash(),
+                height: 3,
+                timestamp: funding_timestamp + (2 * TARGET_BLOCK_TIME),
+                slot: 0x53,
+                miner: &"1".repeat(64),
+                extra_txs: Vec::new(),
+            },
+            &side_two_state.balances,
+            &side_two_state.nonces,
+        );
+        {
+            let mut chain = chain.lock().await;
+            assert_eq!(
+                apply_block(&mut chain, &side_two, None),
+                AcceptResult::SideChain { height: 2 }
+            );
+            assert_eq!(
+                apply_block(&mut chain, &side_three, None),
+                AcceptResult::CanonExtension { height: 3 }
+            );
+            let recovery = chain
+                .pending_reorg_recovery
+                .take()
+                .expect("higher-work side chain should produce reorg recovery");
+            let report = mempool.requeue_after_reorg(&chain, recovery);
+            assert_eq!(report.accepted, vec![tx_id.clone()]);
+            assert!(report.rejected.is_empty());
+        }
+
+        let reorg_pending = recorder
+            .observe(router.clone(), &chain, &mempool, &tx_id, &sender, 1_000)
+            .await;
+        assert!(reorg_pending.found);
+        assert_eq!(reorg_pending.block_hash, None);
+        assert_eq!(reorg_pending.block_height, None);
+        assert_eq!(reorg_pending.tx_index, None);
+        assert_exact_signed_envelope(reorg_pending.tx.as_ref().unwrap(), &tx, &tx_id);
+
+        let later_pending = recorder
+            .observe(router, &chain, &mempool, &tx_id, &sender, 1_000_000)
+            .await;
+        assert_eq!(later_pending, reorg_pending);
+        assert_eq!(recorder.explicit_admissions, 1);
+        assert_eq!(recorder.explicit_submissions, 0);
+        assert_eq!(recorder.signing_operations, 0);
+        assert_eq!(recorder.replacement_operations, 0);
+        assert_eq!(
+            recorder
+                .records
+                .iter()
+                .map(|record| record.result)
+                .collect::<Vec<_>>(),
+            vec![
+                LookupResultKind::NotFound,
+                LookupResultKind::Pending,
+                LookupResultKind::Mined,
+                LookupResultKind::Pending,
+                LookupResultKind::Pending,
+            ]
+        );
+        for (index, record) in recorder.records.iter().enumerate() {
+            assert_eq!(record.method, "GET");
+            assert_eq!(record.route, format!("/transaction/{tx_id}"));
+            assert_eq!(record.tx_id, tx_id);
+            assert_eq!(record.request_number, index + 1);
+            assert!(!record.submission_authority_invoked);
+            assert!(!record.admission_authority_invoked);
+            assert!(!record.signing_authority_invoked);
+            assert!(!record.replacement_authority_invoked);
+        }
+        assert_eq!(
+            recorder
+                .records
+                .iter()
+                .map(|record| record.observed_at)
+                .collect::<Vec<_>>(),
+            vec![10, 20, 30, 1_000, 1_000_000]
+        );
+    }
+
+    #[tokio::test]
+    async fn wallet_lookup_becomes_missing_when_reorg_advances_sender_nonce() {
+        let sender = signing_address(7);
+        let recipient = signing_address(8);
+        let tx = transfer_tx(7, 0, &recipient, 25_000, 0, MIN_CASH_TRANSFER_FEE_LIMIT);
+        let tx_id = canonical_tx_id(&tx);
+        let alternate = transfer_tx(
+            7,
+            0,
+            &signing_address(9),
+            30_000,
+            0,
+            MIN_CASH_TRANSFER_FEE_LIMIT,
+        );
+        assert_ne!(canonical_tx_id(&alternate), tx_id);
+
+        let (mut chain, funding_block, funding_timestamp) = funded_wallet_chain(&sender).await;
+        let funded_balances = chain.balances.clone();
+        let funded_nonces = chain.nonces.clone();
+        let mined_block = production_valid_test_block(
+            TestBlockSpec {
+                parent_hash: funding_block.hash(),
+                height: 2,
+                timestamp: funding_timestamp + TARGET_BLOCK_TIME,
+                slot: 0x62,
+                miner: &"2".repeat(64),
+                extra_txs: vec![tx.clone()],
+            },
+            &funded_balances,
+            &funded_nonces,
+        )
+        .0;
+        assert_eq!(
+            apply_block(&mut chain, &mined_block, None),
+            AcceptResult::CanonExtension { height: 2 }
+        );
+
+        let mempool = Arc::new(Mempool::new());
+        let chain = Arc::new(Mutex::new(chain));
+        let router = api_router(NodeApiState::new(chain.clone(), mempool.clone()));
+        let mut recorder = LookupRecorder::default();
+        let mined = recorder
+            .observe(router.clone(), &chain, &mempool, &tx_id, &sender, 100)
+            .await;
+        assert_exact_signed_envelope(mined.tx.as_ref().unwrap(), &tx, &tx_id);
+
+        let (winning_two, winning_two_state) = production_valid_test_block(
+            TestBlockSpec {
+                parent_hash: funding_block.hash(),
+                height: 2,
+                timestamp: funding_timestamp + TARGET_BLOCK_TIME,
+                slot: 0x72,
+                miner: &"3".repeat(64),
+                extra_txs: vec![alternate],
+            },
+            &funded_balances,
+            &funded_nonces,
+        );
+        let (winning_three, _) = production_valid_test_block(
+            TestBlockSpec {
+                parent_hash: winning_two.hash(),
+                height: 3,
+                timestamp: funding_timestamp + (2 * TARGET_BLOCK_TIME),
+                slot: 0x73,
+                miner: &"3".repeat(64),
+                extra_txs: Vec::new(),
+            },
+            &winning_two_state.balances,
+            &winning_two_state.nonces,
+        );
+        {
+            let mut chain = chain.lock().await;
+            assert_eq!(
+                apply_block(&mut chain, &winning_two, None),
+                AcceptResult::SideChain { height: 2 }
+            );
+            assert_eq!(
+                apply_block(&mut chain, &winning_three, None),
+                AcceptResult::CanonExtension { height: 3 }
+            );
+            let recovery = chain
+                .pending_reorg_recovery
+                .take()
+                .expect("higher-work winning branch should produce recovery data");
+            let report = mempool.requeue_after_reorg(&chain, recovery);
+            assert!(report.accepted.is_empty());
+            assert_eq!(report.rejected.len(), 1);
+            assert_eq!(report.rejected[0].0, tx_id);
+            assert_eq!(chain.nonce_of(&sender), 1);
+        }
+
+        for observed_at in [1_000, 10_000, 10_000_000] {
+            let missing = recorder
+                .observe(
+                    router.clone(),
+                    &chain,
+                    &mempool,
+                    &tx_id,
+                    &sender,
+                    observed_at,
+                )
+                .await;
+            assert_eq!(
+                missing,
+                TransactionLookupSnapshot {
+                    tx_id: tx_id.clone(),
+                    found: false,
+                    block_hash: None,
+                    block_height: None,
+                    tx_index: None,
+                    tx: None,
+                }
+            );
+        }
+
+        assert_eq!(
+            recorder
+                .records
+                .iter()
+                .map(|record| (record.result, record.canonical_nonce))
+                .collect::<Vec<_>>(),
+            vec![
+                (LookupResultKind::Mined, 1),
+                (LookupResultKind::NotFound, 1),
+                (LookupResultKind::NotFound, 1),
+                (LookupResultKind::NotFound, 1),
+            ]
+        );
+        assert!(recorder.records.iter().all(|record| {
+            record.method == "GET"
+                && record.route == format!("/transaction/{tx_id}")
+                && record.tx_id == tx_id
+                && !record.submission_authority_invoked
+                && !record.admission_authority_invoked
+                && !record.signing_authority_invoked
+                && !record.replacement_authority_invoked
+        }));
+        assert_eq!(recorder.explicit_admissions, 0);
+        assert_eq!(recorder.explicit_submissions, 0);
+        assert_eq!(recorder.signing_operations, 0);
+        assert_eq!(recorder.replacement_operations, 0);
+        assert!(mempool.is_empty());
     }
 }
