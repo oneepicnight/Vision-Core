@@ -1,6 +1,6 @@
 # Vision Exchange v1 Engineering Specification
 
-- Status: Draft v0.1; non-authoritative
+- Status: Draft v0.2; v1.1 feasibility refinement; non-authoritative
 - Scope: protocol model, signed artifacts, observation, recovery, and adapter
   boundaries
 - First proof pair: VIS/BTC
@@ -21,8 +21,10 @@ an order book or indexer is never an ownership or settlement authority.
 
 1. **Non-custodial:** no Vision-operated component has unilateral spend
    authority over either principal.
-2. **Funded inventory:** `OPEN` means the seller commitment has been verified
-   from canonical chain evidence, not merely asserted by an API.
+2. **Honest funding state:** no order may be described as funded until the
+   exact seller commitment is verified from canonical chain evidence. In the
+   reserved-buyer BTC profile, `OPEN` is a signed advertisement and the buyer
+   cannot commit VIS until the order reaches `FUNDED`.
 3. **Authorization separation:** the seller signs the order; the buyer signs a
    reservation and the counter-asset commitment. Neither action implies the
    other.
@@ -110,6 +112,7 @@ vectors before either becomes authoritative.
 | Field | Contract |
 | --- | --- |
 | `schema` | exact enum `vision_exchange_order_v1` |
+| `settlement_profile` | exact versioned profile; v1.1 research selects `btc_taproot_htlc_reserved_v1` |
 | `order_nonce` | 32 random bytes; never reused by the seller key |
 | `vision_network` | exact Vision chain/network/genesis identity tuple |
 | `bitcoin_network` | exact Bitcoin network identifier |
@@ -175,11 +178,11 @@ the event journal records the correction rather than rewriting history.
 
 | State | Entry evidence | Normal next states |
 | --- | --- | --- |
-| `DRAFT` | local unsigned terms only | `FUNDING`, `CANCELLED` |
-| `FUNDING` | valid signed seller order; seller funding absent, mempool-only, or below threshold | `FUNDED`, `CANCELLED`, `EXPIRED` |
-| `FUNDED` | exact seller commitment is canonical, unspent, correctly bound, and above funding threshold | `OPEN`, `REFUNDING`, `EXPIRED` |
-| `OPEN` | funded evidence remains valid and the take window is safe | `BUYER_COMMITTING`, `CANCELLED`, `EXPIRED` |
-| `BUYER_COMMITTING` | valid buyer reservation; counter-commitment absent, pending, or below threshold | `COMMITTED`, `OPEN`, `REFUNDING`, `EXPIRED` |
+| `DRAFT` | local unsigned terms only | `OPEN`, `FUNDING`, `CANCELLED` |
+| `FUNDING` | valid order and reservation; exact seller commitment absent, mempool-only, or below threshold | `FUNDED`, `OPEN`, `CANCELLED`, `EXPIRED` |
+| `FUNDED` | exact buyer-bound seller commitment is canonical, unspent, correctly bound, and above funding threshold | `BUYER_COMMITTING`, `REFUNDING`, `EXPIRED` |
+| `OPEN` | valid signed advertisement accepting a reservation; profile-specific funding evidence may be absent | `FUNDING`, `CANCELLED`, `EXPIRED` |
+| `BUYER_COMMITTING` | seller commitment is `FUNDED`; exact counter-commitment is absent, pending, or below threshold | `COMMITTED`, `FUNDED`, `REFUNDING`, `EXPIRED` |
 | `COMMITTED` | both exact commitments are canonical and deadline margins remain safe | `SETTLING`, `REFUNDING` |
 | `SETTLING` | a valid claim/reveal is observed on either chain but settlement confidence is incomplete | `SETTLED`, `COMMITTED`, `REFUNDING` |
 | `SETTLED` | both fixed settlement payouts meet the signed confidence policy | `SETTLING` or `COMMITTED` after reorg |
@@ -194,14 +197,23 @@ true.
 
 ### Reservation timeout
 
-A discovery-server reservation is advisory only. Financial safety requires an
-authoritative single-use commitment keyed by `order_id`; otherwise two buyers
-can both commit against one BTC output. For the proposed VIS adapter, the first
-valid `lock(order_id, ...)` would consume the unique order slot. Any competing
-lock must fail without debiting funds.
+A discovery-server reservation is advisory only. In
+`btc_taproot_htlc_reserved_v1`, its purpose is to give the seller one buyer's
+BTC claim key and VIS refund identity before BTC funding. The seller commitment
+must bind the reservation identity, and only that buyer may proceed.
 
-If the buyer has not reached the required VIS commitment evidence before the
-reservation deadline, the reservation expires and `OPEN` may resume only if:
+Financial safety also requires an authoritative single-use commitment keyed by
+`order_id`; otherwise two buyers can attempt to commit against one order. For
+the proposed VIS adapter, the first valid `lock(order_id, ...)` would consume
+the unique order slot. Any competing lock must fail without debiting funds.
+
+If a reservation expires before BTC funding, `OPEN` may resume after the seller
+rejects the stale reservation and no funding transaction exists. If the buyer
+has not reached the required VIS commitment evidence after BTC funding, the
+order cannot return to `OPEN`; the seller follows the fixed BTC refund path.
+Any reuse requires a newly signed order and a new commitment.
+
+Before any state resumes accepting reservations, the reducer verifies that:
 
 - the seller commitment remains unspent and correctly bound;
 - no canonical buyer commitment exists;
@@ -210,9 +222,10 @@ reservation deadline, the reservation expires and `OPEN` may resume only if:
 
 ## 5. Invariants
 
-1. An order is `OPEN` only while one exact seller commitment is canonical,
-   unspent, sufficiently confirmed, and spendable only by reviewed claim or
-   refund paths.
+1. An order is described as `FUNDED` only while one exact seller commitment is
+   canonical, unspent, sufficiently confirmed, and spendable only by reviewed
+   claim or refund paths. `OPEN` in the reserved-buyer profile is never labeled
+   funded inventory.
 2. A commitment descriptor binds network, order, asset, amount, hashlock,
    claim destination, refund destination, and deadline.
 3. A discovery or relayer key can never redirect principal or fees.
@@ -260,9 +273,11 @@ The BTC adapter must independently:
    expired, or deadline-unsafe commitments; and
 9. retain raw proof material sufficient for independent reproduction.
 
-The current seller-offline listing cannot pass step 3 because the eventual
-buyer claim key is unknown when the BTC output is funded. This is a blocking
-cryptographic gap, not an adapter TODO.
+The strong seller-offline-before-buyer profile cannot pass step 3 because the
+eventual buyer claim key is unknown when the BTC output is funded. This is a
+blocking cryptographic gap, not an adapter TODO. The reserved-buyer research
+profile performs step 3 only after a signed reservation supplies the claim key;
+the preceding `OPEN` advertisement is not funded.
 
 The VIS adapter must similarly verify a canonical, active, unique
 `order_id`-indexed lock with exact amount, hashlock, fixed seller claim
@@ -272,12 +287,13 @@ Vision-Core has no such state today.
 ## 7. Cancellation and expiration
 
 - `DRAFT` cancellation is local deletion.
-- `FUNDING` cancellation publishes a signed cancellation and abandons or
-  safely conflicts only an unconfirmed funding intent. It must never race a
-  confirmed buyer commitment.
-- `FUNDED` or `OPEN` cancellation is not complete merely because an indexer
-  hides the order. The commitment must become unspendable by a new buyer
-  through a canonical cancel/refund spend, or its take deadline must elapse.
+- `OPEN` cancellation publishes a signed cancellation. It is financially
+  complete only when no buyer-bound funding exists and no accepted reservation
+  remains actionable.
+- `FUNDING` cancellation abandons or safely conflicts only an unconfirmed
+  funding intent. It must never race a confirmed buyer commitment.
+- `FUNDED` cancellation is not complete merely because an indexer hides the
+  order. The commitment must be recovered through its canonical refund spend.
 - `BUYER_COMMITTING` and later states cannot be unilaterally cancelled. They
   settle or follow the pre-agreed refund paths.
 - Expiration is derived from chain heights, not a service clock. During a
@@ -432,13 +448,18 @@ Interface rules:
 
 ## 15. Implementation gates
 
-No production code may be exposed until all are independently approved:
+No production code may be exposed until the selected production profile has
+independently approved answers to:
 
-1. exact seller-asset commitment for an unknown buyer while seller is offline;
+1. exact seller-asset commitment, including the buyer-binding interaction the
+   selected profile actually requires;
 2. exact buyer-VIS consensus commitment;
 3. precise economic commit/reveal point and honest finality policy; and
 4. deterministic claim/refund recovery, including fees, reorgs, and restart.
 
-The detailed gate assessment is in
-[VIS_BTC_SETTLEMENT_ANALYSIS.md](VIS_BTC_SETTLEMENT_ANALYSIS.md). Current result:
-**four-gate approval has not been achieved**.
+The v1.0 strong-profile assessment is in
+[VIS_BTC_SETTLEMENT_ANALYSIS.md](VIS_BTC_SETTLEMENT_ANALYSIS.md). The competing
+construction analysis and selected research profile are in
+[BTC_SETTLEMENT_FEASIBILITY_V1_1.md](BTC_SETTLEMENT_FEASIBILITY_V1_1.md).
+Current result: **the strong profile is NO-GO and no production profile has
+four-gate approval**.

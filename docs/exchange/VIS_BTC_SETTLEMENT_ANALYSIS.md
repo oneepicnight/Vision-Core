@@ -4,6 +4,12 @@
 - Date: 2026-08-14
 - Production recommendation: **NO-GO**
 
+> v1.1 note: this document records the original strong-profile gate analysis.
+> The subsequent comparison of deployed constructions and the reserved-buyer
+> HTLC research profile are in
+> [BTC Settlement Feasibility v1.1](BTC_SETTLEMENT_FEASIBILITY_V1_1.md). The
+> strong seller-offline-before-buyer conclusion remains NO-GO.
+
 ## 1. Repository-supported facts
 
 ### Vision

@@ -2,7 +2,8 @@
 
 - Status: planned validation; no prototype authorized to move value
 - Pair: VIS/BTC
-- Gate dependency: all production phases blocked by the four failed gates
+- Gate dependency: all production phases blocked; reserved-buyer work is
+  research-only under the v1.1 feasibility decision
 
 ## 1. Review independence
 
@@ -124,9 +125,38 @@ product thesis.
 Repeat the phase through both refund paths and every deadline boundary. No
 result may be described as proof of seller-offline public listings.
 
+### Phase 1.1: reserved-buyer HTLC feasibility target
+
+This is the next authorized documentation, vector, and worthless-regtest
+target. It is not a production prototype.
+
+1. Alice publishes an `OPEN` signed advertisement that is explicitly not
+   labeled funded.
+2. Bob supplies a signed reservation with a fresh Bitcoin claim key.
+3. Alice binds that exact reservation and key into the reviewed Taproot HTLC,
+   prepares fixed refund artifacts, and funds it.
+4. Only after the exact outpoint reaches the evidence threshold may Bob lock
+   mocked or devnet VIS.
+5. Alice must still reveal `S` after dual commitment. The test must fail if the
+   implementation claims successful automatic settlement without Alice or an
+   authorized seller agent making this second protocol action.
+6. After reveal, stop both wallets. A fresh relayer reconstructs Bob's fixed
+   BTC claim from portable artifacts and broadcasts it.
+7. In the no-reveal branch, Bob's earlier VIS refund and Alice's later BTC
+   refund remain reconstructable after both wallets and the discovery service
+   disappear.
+8. Exercise exact `SIGHASH_ALL|ANYONECANPAY` fee-sponsor vectors, bounded fee
+   ladders, transaction replacement before confirmation, and heterogeneous
+   relay policy before selecting a refund fee strategy.
+
+The acceptance result is limited to proving the least-interactive deployed
+model and measuring its two seller actions. It cannot pass the stronger Phase
+2 gate.
+
 ### Phase 2: required seller-offline acceptance test
 
-This phase is blocked until Gate 1 passes.
+This phase remains blocked unless a future construction passes the strong
+seller-offline-before-buyer gate.
 
 1. Alice creates and funds a public BTC sell order before Bob exists.
 2. The observer proves `FUNDED`, then Alice's wallet, UI, background process,
