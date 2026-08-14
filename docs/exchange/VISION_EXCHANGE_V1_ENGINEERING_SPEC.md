@@ -1,6 +1,6 @@
 # Vision Exchange v1 Engineering Specification
 
-- Status: Draft v0.2; v1.1 feasibility refinement; non-authoritative
+- Status: Draft v0.3; v1.2 native-VIS refinement; non-authoritative
 - Scope: protocol model, signed artifacts, observation, recovery, and adapter
   boundaries
 - First proof pair: VIS/BTC
@@ -16,6 +16,14 @@ does not expose Vision Desktop wallet authority.
 The exchange is an application and protocol consumer. Vision-Core remains the
 authority for VIS state, Bitcoin nodes remain the authority for BTC state, and
 an order book or indexer is never an ownership or settlement authority.
+
+The v1.2 native consensus candidate and exact review vectors are specified in
+[Vision Native Swap Primitive v1.2](VISION_NATIVE_SWAP_PRIMITIVE_V1_2.md) and
+[Vision Native Swap v1.2 Test Vectors](VISION_NATIVE_SWAP_V1_2_TEST_VECTORS.md).
+The cross-chain deadline assumptions are isolated in
+[VIS/BTC Timeout Algebra v1.2](VIS_BTC_TIMEOUT_ALGEBRA_V1_2.md). These documents
+do not authorize implementation. In particular, `VIS-HEIGHT-01`, fee
+accounting, activation/migration, and cross-chain atomicity remain open gates.
 
 ### Required properties
 

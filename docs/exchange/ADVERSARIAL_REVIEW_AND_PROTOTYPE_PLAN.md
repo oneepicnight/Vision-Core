@@ -260,3 +260,40 @@ Promotion requires, in order:
 10. a separate owner decision before any public network or real-value test.
 
 Passing an earlier phase does not authorize the next one.
+
+## 9. v1.2 native VIS review addendum
+
+The native VIS specification adds a documentation-only phase before the
+cross-chain prototype. It does not revive the rejected unknown-buyer BTC
+profile. Reviewers must first reproduce the candidate vectors and execute a
+model containing at least:
+
+- lock, first valid claim, last valid claim, first valid refund;
+- same-block lock/claim rejection;
+- claim/refund boundary exclusion;
+- every two-terminal-spend ordering in one block;
+- wrong network, version, length, algorithm, secret, lock ID, and amount;
+- insufficient principal, insufficient fee, arithmetic overflow, and stale
+  nonce without partial mutation;
+- same-intent and changed-intent fee replacement;
+- reorg before and after each state transition;
+- snapshot omission, corruption, restart, and old-binary downgrade;
+- wallet restoration without order-network data;
+- secret reuse across two locks;
+- miner censorship through timeout;
+- active-lock state spam and bounded resource behavior; and
+- non-contiguous header-height candidates under **VIS-HEIGHT-01**.
+
+The two-wallet simulation then uses the reserved-buyer flow: Alice may go
+offline only after funding the Bob-bound BTC HTLC and later revealing after
+dual commitment. Both UIs may disappear after the required fixed artifacts are
+durably persisted, but a relayer or restarted wallet is still needed to submit
+valid on-chain transactions. The prototype must never describe this as
+autonomous chain execution.
+
+Cross-chain scenarios must apply both admission inequalities from
+`VIS_BTC_TIMEOUT_ALGEBRA_V1_2.md`, including accelerated Bitcoin, stalled
+Vision, stale measurements, fee spikes, orphaned secret-reveal transactions,
+and BTC claim/refund races. Any history in which Bob learns the secret while
+Alice's VIS payout disappears is recorded as a counterexample, not hidden by a
+larger nominal confirmation constant.

@@ -23,5 +23,6 @@ Decision records capture durable choices that future maintainers must understand
 10. [Synchronization Control-Message Interleaving](0010_sync_control_message_interleaving.md)
 11. [Vision Exchange v1 Implementation Gate](0011_vision_exchange_v1_implementation_gate.md)
 12. [Bitcoin Reserved-Buyer HTLC Research Profile](0012_bitcoin_reserved_htlc_research_profile.md)
+13. [Native VIS Swap Primitive Specification](0013_native_vis_swap_primitive_specification.md)
 
 New records use the next four-digit number and a descriptive snake-case filename. Accepted records are not rewritten to conceal earlier reasoning; material reversals require a superseding record.

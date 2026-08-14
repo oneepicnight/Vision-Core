@@ -1,6 +1,6 @@
-# Vision Exchange v1.1 Design Track
+# Vision Exchange v1.2 Design Track
 
-- Status: feasibility research and threat-analysis only
+- Status: native VIS primitive specification and threat-analysis only
 - Date: 2026-08-14, America/New_York
 - Branch: `design/vision-exchange-v1`
 - Baseline: Vision-Core `origin/main` at
@@ -8,7 +8,9 @@
 - Vision Exchange concept: **GO**
 - Exchange architecture research: **GO**
 - Strong BTC seller-offline-before-buyer profile: **NO-GO**
-- Current BTC production settlement: **NO-GO**
+- Reserved-buyer BTC research profile: **PROMISING, UNPROVEN**
+- Native VIS settlement primitive specification: **GO for review**
+- Cross-chain atomicity: **UNPROVEN**
 - Production code and value movement: **NO-GO**
 
 This track begins the Vision Exchange v1 architecture without modifying or
@@ -39,8 +41,12 @@ The proposed first proof pair is VIS/BTC.
 - [Bitcoin settlement feasibility v1.1](BTC_SETTLEMENT_FEASIBILITY_V1_1.md)
 - [VIS/BTC settlement analysis and four gates](VIS_BTC_SETTLEMENT_ANALYSIS.md)
 - [Adversarial review and two-wallet prototype plan](ADVERSARIAL_REVIEW_AND_PROTOTYPE_PLAN.md)
+- [Native VIS settlement primitive v1.2](VISION_NATIVE_SWAP_PRIMITIVE_V1_2.md)
+- [Native VIS candidate vectors](VISION_NATIVE_SWAP_V1_2_TEST_VECTORS.md)
+- [VIS/BTC timeout algebra v1.2](VIS_BTC_TIMEOUT_ALGEBRA_V1_2.md)
 - [Proposed engineering decision record](../DECISIONS/0011_vision_exchange_v1_implementation_gate.md)
 - [Proposed reserved-buyer research decision](../DECISIONS/0012_bitcoin_reserved_htlc_research_profile.md)
+- [Proposed native VIS primitive decision](../DECISIONS/0013_native_vis_swap_primitive_specification.md)
 
 ## Repository isolation record
 
@@ -108,3 +114,43 @@ simulation may continue. Production transaction construction, signing,
 broadcast, Core consensus changes, wallet exposure, fee activation, and
 mainnet/testnet value movement remain prohibited until the four gates in the
 settlement analysis are independently approved.
+
+## v1.2 native VIS result
+
+The candidate native primitive removes the Vision-side custody ambiguity. Bob
+would sign one consensus lock that removes an exact VIS principal from liquid
+balance. Before the refund height, the exact SHA-256 preimage can send the full
+principal only to Alice; from the refund height onward, the full principal can
+return only to Bob. Any participant or relayer may submit either trigger and
+pay its own chain fee. No Vision-controlled key exists in the authorization
+graph.
+
+The proposal freezes fixed binary method arguments, chain-bound lock IDs,
+exclusive claim/refund height windows, active-lock state, state-root v2,
+snapshot and restart requirements, reorg reconstruction, wallet recovery, and
+candidate vectors. It is a hard-fork design, not implementation authority.
+
+Two gates prevent consensus work:
+
+1. **VIS-HEIGHT-01:** independent review must prove that non-genesis block
+   height is continuous with its parent. The required assertion was not visible
+   in the current acceptance path.
+2. Exact fee accounting, activation, protocol compatibility, migration,
+   downgrade, and rollback policy remain unresolved owner decisions.
+
+The combined VIS/BTC timeout algebra can make risk budgets and refusal
+conditions explicit, but chain heights have no deterministic cross-chain time
+ordering. Secret disclosure is permanent even when the VIS claim that exposed
+it is reorganized away. Cross-chain atomicity therefore remains **UNPROVEN**,
+and production remains **NO-GO**.
+
+| v1.2 workstream | Decision |
+| --- | --- |
+| Exchange thesis and order network | **GO** |
+| Unknown-buyer prefunded BTC | **NO-GO** |
+| Reserved-buyer BTC profile | **GO for further research** |
+| Native VIS primitive specification | **GO for independent review** |
+| Candidate encodings and vectors | **GO for independent reproduction** |
+| VIS height prerequisite | **BLOCKED** |
+| Cross-chain atomicity | **UNPROVEN** |
+| Consensus, wallet, or production implementation | **NO-GO** |
