@@ -1,4 +1,4 @@
-# Vision Exchange v1.2 Design Track
+# Vision Exchange v1.3 Design Track
 
 - Status: native VIS primitive specification and threat-analysis only
 - Date: 2026-08-14, America/New_York
@@ -12,6 +12,8 @@
 - Native VIS settlement primitive specification: **GO for review**
 - Cross-chain atomicity: **UNPROVEN**
 - Production code and value movement: **NO-GO**
+- Vision block-height characterization: **OUTCOME C**
+- Height-dependent VIS implementation: **NO-GO**
 
 This track begins the Vision Exchange v1 architecture without modifying or
 activating Vision Desktop wallet authority and without adding a money-moving
@@ -44,9 +46,24 @@ The proposed first proof pair is VIS/BTC.
 - [Native VIS settlement primitive v1.2](VISION_NATIVE_SWAP_PRIMITIVE_V1_2.md)
 - [Native VIS candidate vectors](VISION_NATIVE_SWAP_V1_2_TEST_VECTORS.md)
 - [VIS/BTC timeout algebra v1.2](VIS_BTC_TIMEOUT_ALGEBRA_V1_2.md)
+- [Consensus time/height characterization v1.3](VISION_CONSENSUS_TIME_HEIGHT_CHARACTERIZATION_V1_3.md)
 - [Proposed engineering decision record](../DECISIONS/0011_vision_exchange_v1_implementation_gate.md)
 - [Proposed reserved-buyer research decision](../DECISIONS/0012_bitcoin_reserved_htlc_research_profile.md)
 - [Proposed native VIS primitive decision](../DECISIONS/0013_native_vis_swap_primitive_specification.md)
+- [Proposed block-height characterization decision](../DECISIONS/0014_vision_block_height_characterization.md)
+
+## v1.3 consensus-height result
+
+`VIS-HEIGHT-01` is now characterized as **Outcome C**. Current Core does not
+require a non-genesis block number to equal its parent's number plus one.
+Controlled valid-PoW probes on the release baseline and current `origin/main`
+produced malformed canonical sequences through direct extension and reorg.
+
+The result does not authorize a fix. Continuous height would tighten consensus
+validity and requires separate history, compatibility, activation, downgrade,
+rollback, and independent-review decisions. Native VIS settlement remains
+reviewable documentation, while height-dependent implementation and production
+Exchange remain **NO-GO**.
 
 ## Repository isolation record
 
@@ -132,9 +149,9 @@ candidate vectors. It is a hard-fork design, not implementation authority.
 
 Two gates prevent consensus work:
 
-1. **VIS-HEIGHT-01:** independent review must prove that non-genesis block
-   height is continuous with its parent. The required assertion was not visible
-   in the current acceptance path.
+1. **VIS-HEIGHT-01:** v1.3 characterization proved Outcome C: non-genesis
+   block height is not required to be continuous with its parent. A separate
+   consensus compatibility and activation decision is now required.
 2. Exact fee accounting, activation, protocol compatibility, migration,
    downgrade, and rollback policy remain unresolved owner decisions.
 
