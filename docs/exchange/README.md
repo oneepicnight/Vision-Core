@@ -1,4 +1,4 @@
-# Vision Exchange v1.3 Design Track
+# Vision Exchange v1.4 Design Track
 
 - Status: native VIS primitive specification and threat-analysis only
 - Date: 2026-08-14, America/New_York
@@ -13,6 +13,8 @@
 - Cross-chain atomicity: **UNPROVEN**
 - Production code and value movement: **NO-GO**
 - Vision block-height characterization: **OUTCOME C**
+- Located preserved-chain height compatibility: **PASS**
+- Height activation design: **GO for owner and independent review**
 - Height-dependent VIS implementation: **NO-GO**
 
 This track begins the Vision Exchange v1 architecture without modifying or
@@ -47,10 +49,46 @@ The proposed first proof pair is VIS/BTC.
 - [Native VIS candidate vectors](VISION_NATIVE_SWAP_V1_2_TEST_VECTORS.md)
 - [VIS/BTC timeout algebra v1.2](VIS_BTC_TIMEOUT_ALGEBRA_V1_2.md)
 - [Consensus time/height characterization v1.3](VISION_CONSENSUS_TIME_HEIGHT_CHARACTERIZATION_V1_3.md)
+- [Core height compatibility and activation v1.4](VISION_HEIGHT_COMPATIBILITY_ACTIVATION_V1_4.md)
+- [Height database migration and reindex v1.4](VISION_HEIGHT_MIGRATION_REINDEX_V1_4.md)
+- [Height activation adversarial test plan v1.4](VISION_HEIGHT_V1_4_ADVERSARIAL_TEST_PLAN.md)
 - [Proposed engineering decision record](../DECISIONS/0011_vision_exchange_v1_implementation_gate.md)
 - [Proposed reserved-buyer research decision](../DECISIONS/0012_bitcoin_reserved_htlc_research_profile.md)
 - [Proposed native VIS primitive decision](../DECISIONS/0013_native_vis_swap_primitive_specification.md)
 - [Proposed block-height characterization decision](../DECISIONS/0014_vision_block_height_characterization.md)
+- [Proposed height compatibility and activation decision](../DECISIONS/0015_vision_height_compatibility_activation.md)
+
+## v1.4 compatibility and activation result
+
+A read-only scan of a copied preserved legacy database reconstructed 37,015
+canonical blocks through parent hashes. The chain runs continuously from 0
+through 37,014, and every child number equals its parent's number plus one. An
+earlier 20,857-block database is an exact prefix. The located preserved history
+therefore contains no observed block that a strict parent-height rule would
+invalidate.
+
+The preserved lineage does not match the height-9 bootstrap checkpoint baked
+into tagged legacy v1.0.4 and the current legacy source snapshot. They share
+genesis but diverge after it, so release provenance and authoritative-chain
+selection remain explicit owner decisions.
+
+The validator population is not uniform. Tagged legacy Vision Node releases
+enforce sequential height during reorg but not ordinary direct extension; a
+current untracked legacy source snapshot contains a strict rule; and rebuilt
+Vision-Core releases omit the rule. Current rebuilt Core uses an exact protocol
+4 handshake, while the legacy line uses protocol 2 and a different message
+shape. This limits ordinary peering but does not activate a consensus rule.
+
+The recommended review profile anchors activation to an exact approved
+checkpoint hash. The first child and every descendant must derive height from
+the verified parent, and no canonical reorg may cross the checkpoint. A new
+protocol epoch isolates old validators, while a parent-hash-based preflight and
+staged reindex protect existing databases. No exact checkpoint, protocol
+number, rollout, schema, or implementation is authorized yet.
+
+The compatibility investigation is **GO** and the checkpoint-anchored design is
+**GO for review**. Consensus implementation, height-dependent VIS assets, and
+production Exchange remain **NO-GO**.
 
 ## v1.3 consensus-height result
 

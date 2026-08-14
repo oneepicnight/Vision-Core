@@ -25,5 +25,6 @@ Decision records capture durable choices that future maintainers must understand
 12. [Bitcoin Reserved-Buyer HTLC Research Profile](0012_bitcoin_reserved_htlc_research_profile.md)
 13. [Native VIS Swap Primitive Specification](0013_native_vis_swap_primitive_specification.md)
 14. [Vision Block-Height Characterization](0014_vision_block_height_characterization.md)
+15. [Vision Height Compatibility and Activation](0015_vision_height_compatibility_activation.md)
 
 New records use the next four-digit number and a descriptive snake-case filename. Accepted records are not rewritten to conceal earlier reasoning; material reversals require a superseding record.
