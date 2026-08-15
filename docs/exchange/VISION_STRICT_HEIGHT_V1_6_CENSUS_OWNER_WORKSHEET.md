@@ -15,9 +15,9 @@ Its SHA-256 is
 
 The factual worksheet questions below are answered in
 `VISION_STRICT_HEIGHT_V1_6_OWNER_OPERATOR_TESTIMONY.md`. The remaining owner
-action is key registration and detached signing. The independent reviewer must
-decide whether the declared unmounted-USB limitation is acceptable; it is not
-silently waived.
+action is key registration and detached signing. Independent review returned
+39 pass and zero fail and accepted the declared unmounted-USB limitation as
+non-blocking, provided it remains explicit in the signed record.
 
 ## Repository-owner response
 

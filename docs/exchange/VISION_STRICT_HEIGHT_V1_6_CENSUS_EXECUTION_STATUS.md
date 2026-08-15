@@ -2,7 +2,7 @@
 
 ## Disposition
 
-**OWNER INVENTORY RECORDED; SIGNATURES AND INDEPENDENT REVIEW PENDING.**
+**INDEPENDENTLY APPROVED FOR OWNER SIGNING; SIGNATURES PENDING.**
 
 The read-only local discovery and sole-owner/operator testimony now account for
 the known Vision software, databases, source repositories, historical public
@@ -11,9 +11,11 @@ development, test, qualification, or soak artifact; none represented real user
 value; and the wallet never acquired send capability.
 
 This resolves the prior operator-roster and unknown-classification questions as
-testimony. It does not close `SH16-005`. The operator response is unsigned, the
-USB copy was not mounted or hashed, and a distinct independent reviewer has not
-decided whether the evidence and stated limitation support closure.
+testimony. Independent review of census commit `acb6195` reproduced 39 checks
+with zero failure and accepted the unmounted USB as an explicit non-blocking
+limitation. It does not close `SH16-005`: the owner key ID, operator signature,
+repository-owner census signature, and independent reviewer signature remain
+absent.
 
 This package does not authorize owner acceptance, implementation, migration,
 merge, release, deployment, VIS timelocks, wallet exposure, or Vision Exchange
@@ -111,22 +113,38 @@ All evidence paths below are relative to
 The reproducible non-production tool is
 `docs/exchange/review/strict_height_local_census_inventory.ps1`.
 
+## Independent census review
+
+The independent reviewer returned **APPROVE CENSUS FOR OWNER SIGNING** against
+commit `acb6195bddf8703fb9c02fb225d894f77b7d09cc`, tree
+`329502d9e4797e0c98aa871980361336453faa05`.
+
+- Verification: 39 pass, 0 fail.
+- Production/unknown classifications: none.
+- USB limitation: accepted as non-blocking and required to remain explicit.
+- Canonical owner-response hash: reproduced.
+- CRLF hazard: signing altered Windows checkout bytes is forbidden.
+
+The report and evidence are preserved under `docs/exchange/review` with their
+reviewer-supplied hashes. JSON in the census evidence directory is now governed
+by a scoped `text eol=lf` Git attribute. Every signer must still compare the
+exact bytes to the frozen SHA-256 before signing.
+
 ## Remaining closure sequence
 
-1. Freeze and verify the canonical operator response bytes and recorded hash.
+1. Use only the canonical LF operator response whose SHA-256 is
+   `e5a6e9e07e7ab048f2ec4da8457e4bcab41ab6f4202e4981d2be7571af212549`.
 2. Register the owner's Ed25519 public key and stable key ID through the
    approved key-registration channel; never store the private key here.
 3. Obtain the owner's detached operator signature over the frozen response
    hash.
 4. Assemble the canonical census digest and obtain the repository-owner
    signature.
-5. Give the exact evidence package to a distinct independent reviewer. The
-   reviewer must challenge operator-list completeness, the no-user-value
-   conclusion, evidence hashes, and whether the unmounted USB limitation is
-   non-blocking. Use
-   `VISION_STRICT_HEIGHT_V1_6_CENSUS_INDEPENDENT_REVIEW_INSTRUCTIONS.md`.
-6. Close the census only if every signature verifies and the reviewer accepts
-   the limitations. Otherwise preserve `NO-GO` and record the failure.
+5. Return the exact signed bytes and verification transcript to the independent
+   reviewer for signature verification and the required reviewer signature.
+6. Close the census only if every signature verifies. Otherwise preserve
+   `NO-GO` and record the failure. Follow
+   `VISION_STRICT_HEIGHT_V1_6_CENSUS_SIGNING_HANDOFF.md`.
 
 ## Current gate
 
@@ -137,9 +155,10 @@ The reproducible non-production tool is
 | Database engine opened by census | **NO** |
 | Sole-operator roster and external scope | **RECORDED BY OWNER** |
 | Unknown item resolution | **RESOLVED BY OWNER TESTIMONY** |
-| Offline USB enumeration/hash | **NOT PERFORMED; DECLARED LIMITATION** |
+| Independent evidence review | **39/39 PASS** |
+| Offline USB enumeration/hash | **NOT PERFORMED; ACCEPTED NON-BLOCKING LIMITATION** |
 | Owner/operator signatures | **PENDING** |
-| Independent completeness review/signature | **PENDING** |
+| Independent reviewer signature | **PENDING** |
 | `SH16-005` | **OPEN; NOT WAIVED** |
 | Post-review owner acceptance | **BLOCKED** |
 | Consensus implementation | **NO-GO** |

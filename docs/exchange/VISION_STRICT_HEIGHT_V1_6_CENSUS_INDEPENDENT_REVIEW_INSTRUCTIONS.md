@@ -1,5 +1,8 @@
 # Vision-Core v1.6 Census Independent Review Instructions
 
+Execution result: **APPROVE CENSUS FOR OWNER SIGNING**, 39 pass and zero fail,
+recorded in `review/VISION_STRICT_HEIGHT_V1_6_CENSUS_INDEPENDENT_REVIEW_REPORT.md`.
+
 ## Role and authority
 
 Act as a distinct independent reviewer of the strict-height network/database

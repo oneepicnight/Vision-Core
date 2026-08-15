@@ -283,9 +283,10 @@ hashed without opening a database; no strict store or active node listener was
 found. The owner identifies themself as the sole software custodian and states
 that every known chain was development, test, qualification, or soak material,
 none represented real user value, and the wallet never had send capability.
-The one offline USB legacy copy remains unmounted and unhashed. Owner/operator
-signatures and a distinct independent census review remain pending and not
-waived, so post-review owner acceptance is
+The one offline USB legacy copy remains unmounted and unhashed. Independent
+census review reproduced 39/39 checks and accepted that limitation as explicit
+and non-blocking. Owner/operator, repository-owner, and independent-reviewer
+signatures remain pending and not waived, so post-review owner acceptance is
 **PENDING / BLOCKED BY CENSUS**.
 
 One MEDIUM startup evidence-copy destination/lifecycle contract and three LOW

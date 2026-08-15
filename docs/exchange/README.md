@@ -1,7 +1,7 @@
 # Vision Exchange / Vision-Core Strict Height v1.6-r2 Design Track
 
-- Status: r2 independently approved for post-review owner acceptance; sole-owner
-  census testimony recorded, signatures and independent census review pending
+- Status: r2 independently approved; census independently approved for owner
+  signing, all census signatures still pending
 - Date: 2026-08-15, America/New_York
 - Strict-height revision branch: `design/vision-core-strict-height-v1-6-r2`
 - Baseline: Vision-Core `origin/main` at
@@ -76,6 +76,10 @@ The proposed first proof pair is VIS/BTC.
 - [Strict-height census owner/operator worksheet](VISION_STRICT_HEIGHT_V1_6_CENSUS_OWNER_WORKSHEET.md)
 - [Strict-height owner/operator testimony](VISION_STRICT_HEIGHT_V1_6_OWNER_OPERATOR_TESTIMONY.md)
 - [Strict-height census independent-review instructions](VISION_STRICT_HEIGHT_V1_6_CENSUS_INDEPENDENT_REVIEW_INSTRUCTIONS.md)
+- [Strict-height census owner-signing handoff](VISION_STRICT_HEIGHT_V1_6_CENSUS_SIGNING_HANDOFF.md)
+- [Strict-height census independent-review report](review/VISION_STRICT_HEIGHT_V1_6_CENSUS_INDEPENDENT_REVIEW_REPORT.md)
+- [Strict-height census review findings](review/VISION_STRICT_HEIGHT_V1_6_CENSUS_REVIEW_FINDINGS.md)
+- [Strict-height census verification evidence](review/VISION_STRICT_HEIGHT_V1_6_CENSUS_INDEPENDENT_VERIFICATION_EVIDENCE.md)
 - [Initial independent review report](review/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_REPORT.md)
 - [R1 independent re-review report](review/VISION_STRICT_HEIGHT_V1_6_R1_INDEPENDENT_REREVIEW_REPORT.md)
 - [R2 owner design-model evidence](review/VISION_STRICT_HEIGHT_V1_6_R2_OWNER_MODEL_EVIDENCE.md)
@@ -122,9 +126,10 @@ review approved the exact design at
 zero open Critical or High findings. Read-only local discovery and sole-owner
 testimony now classify every known database as non-value-bearing development,
 test, qualification, or soak material. The response remains unsigned, its
-offline USB limitation has not received independent disposition, and the
-independent census review is pending. The census is therefore not closed or
-waived, and owner acceptance remains blocked. One MEDIUM startup
+offline USB limitation was independently accepted as non-blocking, and all 39
+review checks passed. Key registration and the owner/operator, repository-owner,
+and independent-reviewer signatures remain pending. The census is therefore
+not closed or waived, and owner acceptance remains blocked. One MEDIUM startup
 evidence-copy contract and three LOW evidence/documentation corrections remain
 required before implementation authorization. Consensus code, migration,
 protocol changes, height-dependent assets, and production Exchange remain
