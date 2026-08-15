@@ -26,5 +26,6 @@ Decision records capture durable choices that future maintainers must understand
 13. [Native VIS Swap Primitive Specification](0013_native_vis_swap_primitive_specification.md)
 14. [Vision Block-Height Characterization](0014_vision_block_height_characterization.md)
 15. [Vision Height Compatibility and Activation](0015_vision_height_compatibility_activation.md)
+16. [Strict Parent-Relative Block Height](0016_strict_parent_relative_height.md)
 
 New records use the next four-digit number and a descriptive snake-case filename. Accepted records are not rewritten to conceal earlier reasoning; material reversals require a superseding record.

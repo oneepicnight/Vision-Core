@@ -1,4 +1,4 @@
-# Vision Exchange v1.4 Design Track
+# Vision Exchange v1.6 Design Track
 
 - Status: native VIS primitive specification and threat-analysis only
 - Date: 2026-08-14, America/New_York
@@ -16,6 +16,9 @@
 - Located preserved-chain height compatibility: **PASS**
 - Height activation design: **GO for owner and independent review**
 - Height-dependent VIS implementation: **NO-GO**
+- Authoritative lineage investigation: **RESOLVED — separate obsolete testnets**
+- Strict parent-relative height design: **GO TO INDEPENDENT REVIEW**
+- Strict-height consensus implementation: **NO-GO**
 
 This track begins the Vision Exchange v1 architecture without modifying or
 activating Vision Desktop wallet authority and without adding a money-moving
@@ -52,11 +55,41 @@ The proposed first proof pair is VIS/BTC.
 - [Core height compatibility and activation v1.4](VISION_HEIGHT_COMPATIBILITY_ACTIVATION_V1_4.md)
 - [Height database migration and reindex v1.4](VISION_HEIGHT_MIGRATION_REINDEX_V1_4.md)
 - [Height activation adversarial test plan v1.4](VISION_HEIGHT_V1_4_ADVERSARIAL_TEST_PLAN.md)
+- [Authoritative lineage report v1.5](VISION_AUTHORITATIVE_LINEAGE_REPORT.md)
+- [Early-chain comparison v1.5](VISION_EARLY_CHAIN_COMPARISON.md)
+- [Lineage evidence manifest v1.5](VISION_LINEAGE_EVIDENCE_MANIFEST.md)
+- [Strict-height consensus specification v1.6](VISION_STRICT_HEIGHT_CONSENSUS_V1_6.md)
+- [Strict-height adversarial matrix v1.6](VISION_STRICT_HEIGHT_V1_6_ADVERSARIAL_TEST_MATRIX.md)
+- [Strict-height rollout and recovery plan v1.6](VISION_STRICT_HEIGHT_V1_6_ROLLOUT_RECOVERY_PLAN.md)
+- [Strict-height independent review package v1.6](VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_PACKAGE.md)
 - [Proposed engineering decision record](../DECISIONS/0011_vision_exchange_v1_implementation_gate.md)
 - [Proposed reserved-buyer research decision](../DECISIONS/0012_bitcoin_reserved_htlc_research_profile.md)
 - [Proposed native VIS primitive decision](../DECISIONS/0013_native_vis_swap_primitive_specification.md)
 - [Proposed block-height characterization decision](../DECISIONS/0014_vision_block_height_characterization.md)
 - [Proposed height compatibility and activation decision](../DECISIONS/0015_vision_height_compatibility_activation.md)
+- [Proposed strict parent-relative height decision](../DECISIONS/0016_strict_parent_relative_height.md)
+
+## v1.6 strict-height proposal
+
+v1.5 resolved the apparent historical-lineage conflict. The preserved
+37,015-block database is an obsolete pre-rebuild Vision Node testnet, while the
+legacy block-9 checkpoint came from the separate synthetic Constellation v3
+testnet. Neither is modern Vision-Core production history. Modern Core import
+of the old testnet remains untested, but is not a strict-height blocker unless
+the project separately chooses to support that import.
+
+The v1.6 proposal therefore replaces v1.4's checkpoint-anchored activation
+shape for modern Core. In a new incompatible validator/network epoch, every
+non-genesis block is unconditionally required to equal its verified parent
+number plus one using checked arithmetic. The rule is enforced in unified block
+acceptance before PoW, state execution, work eligibility, or persistence, and
+is repeated defensively during reorg and database preflight.
+
+Because the proposal applies from the first child of modern Core genesis, it
+does not trust a candidate number for activation and does not add checkpoint
+finality. This design is ready for independent review only. Consensus code,
+database migration, protocol changes, height-dependent assets, and production
+Exchange remain **NO-GO**.
 
 ## v1.4 compatibility and activation result
 
