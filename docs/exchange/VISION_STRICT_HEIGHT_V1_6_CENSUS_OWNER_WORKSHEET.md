@@ -4,6 +4,21 @@ This worksheet collects the evidence required to replace the unsigned draft
 with a closed canonical census. Do not include private keys, seed phrases,
 passwords, authentication tokens, or unrelated personal information.
 
+## Recorded owner response
+
+The repository owner supplied a complete-inventory response on 2026-08-15 and
+identified `repository-owner-primary` as the sole operator and custodian. The
+frozen unsigned response payload is
+`evidence/strict-height-census-v1/VISION_STRICT_HEIGHT_V1_6_OWNER_OPERATOR_RESPONSE_PAYLOAD.json`.
+Its SHA-256 is
+`e5a6e9e07e7ab048f2ec4da8457e4bcab41ab6f4202e4981d2be7571af212549`.
+
+The factual worksheet questions below are answered in
+`VISION_STRICT_HEIGHT_V1_6_OWNER_OPERATOR_TESTIMONY.md`. The remaining owner
+action is key registration and detached signing. The independent reviewer must
+decide whether the declared unmounted-USB limitation is acceptable; it is not
+silently waived.
+
 ## Repository-owner response
 
 1. List every person who has ever operated, mined, tested, archived,

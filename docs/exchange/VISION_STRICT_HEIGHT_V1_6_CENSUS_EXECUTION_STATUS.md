@@ -2,14 +2,18 @@
 
 ## Disposition
 
-**LOCAL DISCOVERY COMPLETE; SIGNED CENSUS PENDING AND BLOCKING.**
+**OWNER INVENTORY RECORDED; SIGNATURES AND INDEPENDENT REVIEW PENDING.**
 
-The local filesystem and host-state phase has been executed without opening a
-database. It does not satisfy `SH16-005`: the repository owner has not supplied
-the authoritative operator roster, external/offline locations have not been
-attested, 50 discovered database locations remain
-`UNSUPPORTED_OR_UNKNOWN`, the other path-based classifications remain
-provisional, and no required signature exists.
+The read-only local discovery and sole-owner/operator testimony now account for
+the known Vision software, databases, source repositories, historical public
+endpoint, and one offline USB copy. The owner states that every chain was a
+development, test, qualification, or soak artifact; none represented real user
+value; and the wallet never acquired send capability.
+
+This resolves the prior operator-roster and unknown-classification questions as
+testimony. It does not close `SH16-005`. The operator response is unsigned, the
+USB copy was not mounted or hashed, and a distinct independent reviewer has not
+decided whether the evidence and stated limitation support closure.
 
 This package does not authorize owner acceptance, implementation, migration,
 merge, release, deployment, VIS timelocks, wallet exposure, or Vision Exchange
@@ -25,6 +29,8 @@ production.
 | Reviewed design tree | `21bf475c5e02de3fe147f5f6f228c4e8d784fb01` |
 | Source baseline | `890c98a02c7147e166805fe52002d22d1fcd81f9` |
 | Local inventory time | `2026-08-15T18:36:21.3737146Z` |
+| Owner testimony date | `2026-08-15` |
+| Owner/operator roster | one: `repository-owner-primary` |
 | Database engines invoked | 0 |
 | Runtime/Cargo/database mutations | none |
 
@@ -52,41 +58,42 @@ check. It had no listening socket and exited independently before the frozen
 inventory. It was concurrent Desktop work, not a node, and was not stopped or
 modified.
 
-## Database classification state
+## Owner classification
 
-The classification in the CSV manifests is deliberately provisional. Path
-names are discovery evidence, not operator testimony or chain identity.
+The original discovery manifests remain immutable. Owner-classified derivative
+manifests apply the testimony to every discovered database path.
 
-| Family | Count | Provisional classification |
-| --- | ---: | --- |
-| Named temporary, validation, replay, diagnostic, soak, or evidence Core stores | 4,098 | `MODERN_CORE_QUALIFICATION_OR_SOAK` |
-| Release Core `data/chain.db` | 1 | `MODERN_CORE_GENESIS_ONLY`, supported by the prior copy-only metadata scan |
-| Alpha/ambiguous Core paths, including `$USER_PROFILE\--help\chain.db` | 11 | `UNSUPPORTED_OR_UNKNOWN` |
-| Preserved 37,015-block database | 1 | `OLD_VISION_NODE_TESTNET`, supported by prior forensic evidence and owner testimony |
-| Files under the Constellation v3 archive | 5 | `CONSTELLATION_SYNTHETIC_TESTNET` |
-| Other legacy Vision Node database and auxiliary-store files | 39 | `UNSUPPORTED_OR_UNKNOWN` pending owner/operator classification |
+| Family | Count | Owner classification | User value |
+| --- | ---: | --- | --- |
+| Release Core `data/chain.db` | 1 | `MODERN_CORE_GENESIS_ONLY` | no |
+| All other local Core stores | 4,109 | `MODERN_CORE_QUALIFICATION_OR_SOAK` | no |
+| Legacy Vision Node files outside Constellation | 40 | `OLD_VISION_NODE_TESTNET` | no |
+| Constellation v3 archive files | 5 | `CONSTELLATION_SYNTHETIC_TESTNET` | no |
 
-The 50 `UNSUPPORTED_OR_UNKNOWN` items prevent a closed census until their
-custodian confirms purpose, network identity, and whether they ever
-represented user value. The remaining path-based classifications also require
-operator attestation. No database was opened to force a classification.
+The owner is the sole reported software custodian, operator, miner, tester, and
+archivist. No other user, peer operator, distributor, or value-bearing network
+was identified. The detailed statement is preserved in
+`VISION_STRICT_HEIGHT_V1_6_OWNER_OPERATOR_TESTIMONY.md`.
 
-## Network history evidence
+## External, repository, and network evidence
 
-No node is currently listening on this machine. Historical evidence identifies
-a public Vision-Core WAN dry run that advertised `66.227.245.188:auto`, used
-HTTP port `17070`, mined a qualification chain, and identified source commit
-`c141bb83cc307fedd6d73ee8fd86af6185799e5d`. Its provenance file has SHA-256
-`e81a2363715c5acb4ff230cbccefd0345027923532fc3cc2411a4808e22062e2`.
+The owner identified one offline USB containing a duplicate of legacy Vision
+Node. It was not mounted, hashed, or independently enumerated and remains a
+declared review limitation.
 
-Local records classify that activity as an Internet dry run, not authoritative
-production. The operator must still attest that it held no user value, identify
-every other public endpoint or peer operator, and state whether the endpoint,
-port-forward, DNS, VM, or backup remains reachable.
+The legacy source remote `https://github.com/oneepicnight/Vision-Node.git` was
+queried read-only. `HEAD`, `main`, and `v1.0.4` resolved to
+`bd373a0ea8bc6ff9bf54078f8325d811efa940ea`. The retrieved refs are frozen in
+`VISION_NODE_GITHUB_REFS_20260815.txt`.
+
+The owner confirms that historical public IP `66.227.245.188` was this laptop.
+Local provenance classifies it as a temporary Core WAN dry run, not a distinct
+operator or production network. No node is currently active or listening.
 
 ## Evidence manifests
 
-All paths below are relative to `docs/exchange/evidence/strict-height-census-v1`.
+All evidence paths below are relative to
+`docs/exchange/evidence/strict-height-census-v1`.
 
 | File | SHA-256 |
 | --- | --- |
@@ -96,28 +103,30 @@ All paths below are relative to `docs/exchange/evidence/strict-height-census-v1`
 | `VISION_STRICT_HEIGHT_V1_6_LOCAL_BINARIES.csv` | `316c6e6caa4fef1bace1064859536de8ec9282e96112cbe161e0496105f83223` |
 | `VISION_STRICT_HEIGHT_V1_6_LOCAL_CENSUS_SUMMARY.json` | `7300be1f263d68996788fafb2926f08f01f205442c4b7c7c2a87cbb3d15a1929` |
 | `VISION_STRICT_HEIGHT_V1_6_LOCAL_CENSUS_OUTPUT_SHA256.csv` | `945ce67221da3f3dbd6765c317588b5a6a99e95313bd812d9811ac9f39b4a4ba` |
+| `VISION_STRICT_HEIGHT_V1_6_OWNER_CLASSIFIED_CORE_DATABASES.csv` | `1c2e133cfe5d7c35632da95150e850618702acacf7276c7e6c112881e20fd3bc` |
+| `VISION_STRICT_HEIGHT_V1_6_OWNER_CLASSIFIED_LEGACY_DATABASES.csv` | `0301ba3cd02dd729e3a806ac7dc1a77a47d1b2b01d0d0be6628639783c38c8a6` |
+| `VISION_NODE_GITHUB_REFS_20260815.txt` | `43512506fda2bc975df207408fa3615660392f8c110a96baadd16fe85fb6a866` |
+| `VISION_STRICT_HEIGHT_V1_6_OWNER_OPERATOR_RESPONSE_PAYLOAD.json` | `e5a6e9e07e7ab048f2ec4da8457e4bcab41ab6f4202e4981d2be7571af212549` |
 
 The reproducible non-production tool is
 `docs/exchange/review/strict_height_local_census_inventory.ps1`.
 
-## Blocking external inputs
+## Remaining closure sequence
 
-The following are mandatory before a canonical census can close:
-
-1. The repository owner supplies the complete operator/custodian roster.
-2. Every responding operator submits an inventory, negative-search statement,
-   or inability-to-search statement covering their systems and media.
-3. The owner classifies the 11 ambiguous Core paths and 39 legacy files, or
-   authorizes copy-only follow-up forensics where testimony is insufficient.
-4. The owner identifies every laptop, VM, removable disk, backup, cloud volume,
-   archive, public endpoint, DNS record, and recipient outside the searched
-   local roots.
-5. The historical public seed and every peer or joining machine are accounted
-   for, including whether any chain ever represented user value.
-6. Owner/operator Ed25519 key IDs and detached signatures are supplied through
-   an approved offline signing process.
-7. A distinct independent reviewer verifies completeness and signs the closed
-   canonical manifest.
+1. Freeze and verify the canonical operator response bytes and recorded hash.
+2. Register the owner's Ed25519 public key and stable key ID through the
+   approved key-registration channel; never store the private key here.
+3. Obtain the owner's detached operator signature over the frozen response
+   hash.
+4. Assemble the canonical census digest and obtain the repository-owner
+   signature.
+5. Give the exact evidence package to a distinct independent reviewer. The
+   reviewer must challenge operator-list completeness, the no-user-value
+   conclusion, evidence hashes, and whether the unmounted USB limitation is
+   non-blocking. Use
+   `VISION_STRICT_HEIGHT_V1_6_CENSUS_INDEPENDENT_REVIEW_INSTRUCTIONS.md`.
+6. Close the census only if every signature verifies and the reviewer accepts
+   the limitations. Otherwise preserve `NO-GO` and record the failure.
 
 ## Current gate
 
@@ -126,8 +135,9 @@ The following are mandatory before a canonical census can close:
 | Local host discovery | **COMPLETE** |
 | Local artifact hashes | **COMPLETE** |
 | Database engine opened by census | **NO** |
-| Operator roster and external scope | **PENDING** |
-| Unknown item resolution | **PENDING** |
+| Sole-operator roster and external scope | **RECORDED BY OWNER** |
+| Unknown item resolution | **RESOLVED BY OWNER TESTIMONY** |
+| Offline USB enumeration/hash | **NOT PERFORMED; DECLARED LIMITATION** |
 | Owner/operator signatures | **PENDING** |
 | Independent completeness review/signature | **PENDING** |
 | `SH16-005` | **OPEN; NOT WAIVED** |
