@@ -1,8 +1,8 @@
-# Vision Exchange v1.6 Design Track
+# Vision Exchange / Vision-Core Strict Height v1.6-r1 Design Track
 
-- Status: strict-height design accepted for independent review; no runtime authority
+- Status: prior strict-height review failed; corrected r1 awaits independent re-review
 - Date: 2026-08-14, America/New_York
-- Branch: `design/vision-exchange-v1`
+- Strict-height revision branch: `design/vision-core-strict-height-v1-6-r1`
 - Baseline: Vision-Core `origin/main` at
   `890c98a02c7147e166805fe52002d22d1fcd81f9`
 - Vision Exchange concept: **GO**
@@ -17,8 +17,8 @@
 - Height activation design: **GO for owner and independent review**
 - Height-dependent VIS implementation: **NO-GO**
 - Authoritative lineage investigation: **RESOLVED — separate obsolete testnets**
-- Strict parent-relative height design: **ACCEPTED FOR INDEPENDENT REVIEW**
-- Independent adversarial design review: **AUTHORIZED / PENDING**
+- Strict parent-relative height design: **REVISED AFTER BLOCKING REVIEW**
+- Independent adversarial re-review: **PENDING**
 - Strict-height consensus implementation: **NO-GO**
 
 This track begins the Vision Exchange v1 architecture without modifying or
@@ -62,15 +62,21 @@ The proposed first proof pair is VIS/BTC.
 - [Strict-height consensus specification v1.6](VISION_STRICT_HEIGHT_CONSENSUS_V1_6.md)
 - [Strict-height adversarial matrix v1.6](VISION_STRICT_HEIGHT_V1_6_ADVERSARIAL_TEST_MATRIX.md)
 - [Strict-height rollout and recovery plan v1.6](VISION_STRICT_HEIGHT_V1_6_ROLLOUT_RECOVERY_PLAN.md)
-- [Strict-height independent review package v1.6](VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_PACKAGE.md)
+- [Strict-height database migration protocol v1.6-r1](VISION_STRICT_HEIGHT_V1_6_DATABASE_MIGRATION_PROTOCOL_R1.md)
+- [Strict-height downgrade prevention v1.6-r1](VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R1.md)
+- [Strict-height incident response runbook v1.6-r1](VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R1.md)
+- [Strict-height network/database census v1.6-r1](VISION_STRICT_HEIGHT_V1_6_NETWORK_CENSUS_ATTESTATION_R1.md)
+- [Strict-height review response v1.6-r1](VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R1.md)
+- [Strict-height independent re-review package v1.6-r1](VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_PACKAGE.md)
+- [Prior independent review report](review/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_REPORT.md)
 - [Proposed engineering decision record](../DECISIONS/0011_vision_exchange_v1_implementation_gate.md)
 - [Proposed reserved-buyer research decision](../DECISIONS/0012_bitcoin_reserved_htlc_research_profile.md)
 - [Proposed native VIS primitive decision](../DECISIONS/0013_native_vis_swap_primitive_specification.md)
 - [Proposed block-height characterization decision](../DECISIONS/0014_vision_block_height_characterization.md)
 - [Proposed height compatibility and activation decision](../DECISIONS/0015_vision_height_compatibility_activation.md)
-- [Accepted strict parent-relative height design decision](../DECISIONS/0016_strict_parent_relative_height.md)
+- [Revised strict parent-relative height design decision](../DECISIONS/0016_strict_parent_relative_height.md)
 
-## v1.6 strict-height accepted review baseline
+## v1.6-r1 strict-height re-review baseline
 
 v1.5 resolved the apparent historical-lineage conflict. The preserved
 37,015-block database is an obsolete pre-rebuild Vision Node testnet, while the
@@ -88,9 +94,14 @@ is repeated defensively during reorg and database preflight.
 
 Because the proposal applies from the first child of modern Core genesis, it
 does not trust a candidate number for activation and does not add checkpoint
-finality. This design is owner-accepted for independent adversarial review only. Consensus code,
-database migration, protocol changes, height-dependent assets, and production
-Exchange remain **NO-GO**.
+finality. The first independent review reproduced the defect and returned
+**REVISE AND RE-REVIEW** with three blocking HIGH findings. The corrected r1
+design now specifies copy-before-open schema-2 migration, mechanical downgrade
+isolation, signed partial-rollout and incident authority, terminal height, and
+a mandatory signed network/database census. It has not yet passed independent
+re-review or received post-review owner acceptance. Consensus code, database
+migration, protocol changes, height-dependent assets, and production Exchange
+remain **NO-GO**.
 
 ## v1.4 compatibility and activation result
 

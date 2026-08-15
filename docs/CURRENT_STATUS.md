@@ -259,20 +259,27 @@ remains in the linked policy or ledger.
 
 ## Current Consensus Design Review: Strict Height v1.6
 
-The repository owner has accepted ADR 0016 as the baseline for independent
-adversarial design review. The accepted design requires every modern
-Vision-Core non-genesis block to derive its number as its verified parent
-number plus one using checked arithmetic, separates strict validators into a
-new incompatible protocol epoch, adds no checkpoint finality, and excludes old
-Vision Node/Constellation testnet import from this release scope.
+The repository owner accepted ADR 0016 only for independent adversarial design
+review. That review reproduced `[0,2]`, `[0,1,1]`, the greater-work
+reorganization to `[0,100,1]`, index-resolution panic, and debug
+extreme-height arithmetic panic. Its disposition was **REVISE AND RE-REVIEW**
+because three blocking HIGH findings remained: database migration safety,
+mechanical downgrade prevention, and executable partial-rollout/incident
+authority.
 
-This is design-review authorization only. Core implementation, release-Core
-merge, deployment, VIS timelocks, and Vision Exchange production remain
-**NO-GO**. Any implementation requires a later explicit authorization after
-the design is independently attacked, corrected if necessary, and approved.
+The v1.6-r1 documentation revision proposes concrete copy-before-open schema-2
+migration, a strict-only storage/package boundary, signed launch and incident
+directives, a terminal maximum height, and a mandatory signed network/database
+census. It is **PROPOSED FOR INDEPENDENT RE-REVIEW**, not accepted for
+implementation. The census is unexecuted and post-review owner acceptance is
+pending.
+
+Core implementation, release-Core merge, deployment, VIS timelocks, and Vision
+Exchange production remain **NO-GO**. No prior acceptance survives the failed
+review as implementation authority.
 
 See [ADR 0016](DECISIONS/0016_strict_parent_relative_height.md) and the
-[independent review package](exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_PACKAGE.md).
+[independent re-review package](exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_PACKAGE.md).
 
 ## Current Work: Distributed-Network Validation
 

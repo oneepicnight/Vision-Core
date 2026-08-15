@@ -1,7 +1,9 @@
 # 0016: Strict Parent-Relative Block Height
 
-- Status: Accepted
-- Acceptance scope: independent adversarial design review only
+- Status: Proposed
+- Prior owner disposition: accepted for independent review at `ddb5c8e`
+- Independent review result: **REVISE AND RE-REVIEW**
+- Revision: v1.6-r1 proposed for independent re-review
 - Runtime/implementation authority: none
 - Scope: modern Vision-Core consensus design
 - Supersedes: proposed ADR 0015 for modern Vision-Core activation design
@@ -30,7 +32,7 @@ approved post-genesis production Vision-Core lineage was found. Therefore the
 modern network does not need a child-height-selected activation or finalizing
 checkpoint merely to preserve either historical testnet.
 
-## Owner disposition
+## Prior owner disposition at reviewed commit
 
 The repository owner accepts this document as the design baseline to send to
 independent adversarial review. Acceptance does not authorize Core source,
@@ -64,7 +66,13 @@ design
 
 This disposition advances only from design to attack-design.
 
-## Accepted design baseline
+The independent attack reproduced the defect and returned **REVISE AND
+RE-REVIEW** with three blocking HIGH findings: database migration safety,
+mechanical downgrade prevention, and executable incident recovery. The r1
+revision does not retain Accepted status. It must pass independent re-review
+and then receive a new owner disposition.
+
+## Retained rule baseline
 
 ### Consensus rule
 
@@ -80,6 +88,16 @@ if checked_add overflows:
 if candidate.header.number != expected_height:
     reject InvalidParentRelativeHeight
 ```
+
+The r1 ruleset also defines:
+
+```text
+MAX_BLOCK_HEIGHT = 269_107_199
+```
+
+A valid block at that number is a terminal tip. Every larger candidate and
+every attempted child of the terminal tip is rejected before height-derived
+reward, epoch, range, allocation, persistence, or mining work.
 
 The candidate's claimed number never selects whether this rule applies.
 
@@ -101,9 +119,9 @@ epoch, beginning with the first child of the configured modern Vision-Core
 genesis. Activation is software/network-epoch based, not selected by a block
 number, timestamp, local clock, advertised work, or candidate-controlled field.
 
-The strict release must use a new exact P2P protocol epoch and must reject
-broader-rule peers before block exchange. The precise protocol and consensus
-version numbers remain **Owner Decision Required**. A protocol bump isolates
+The strict release uses exact P2P protocol `5`, consensus diagnostic version
+`4`, and ruleset ID `vision-mainnet-consensus-v4-strict-height-v1`. It rejects
+broader-rule peers before block exchange. This immutable mapping isolates
 routine peer traffic; `apply_block` remains authoritative for blocks arriving
 through every path.
 
@@ -134,6 +152,10 @@ indexes, snapshots, and tip metadata.
 Whether modern Core will ever support legacy Vision Node testnet import is a
 separate product and migration decision. It does not block strict height when
 legacy import is excluded from this release.
+
+The exact copy-before-open, schema-2, signed-report, quarantine, staged-build,
+atomic activation, downgrade-isolation, and interruption behavior is normative
+in the linked r1 database and downgrade documents.
 
 ## Reorganization behavior
 
@@ -177,11 +199,12 @@ weight.
 
 ## Decisions and evidence still required before implementation
 
-1. Complete independent adversarial review and resolve every blocking finding.
-2. Select the exact new protocol/consensus epoch identifiers.
-3. Reconfirm at implementation authorization that no authoritative
-   post-genesis production Core lineage exists and freeze the launch evidence
-   supporting that conclusion.
+1. Complete independent adversarial re-review and resolve every blocking finding.
+2. Accept or revise the proposed protocol `5`, consensus version `4`, ruleset,
+   schema, and maximum-height identities.
+3. Complete the signed network/database census before post-review owner
+   acceptance, repeat it at implementation/release freeze, and stop on any
+   possible or unexplained post-genesis production Core lineage.
 4. Keep legacy Vision Node testnet import excluded; any later import is a
    separately designed and authorized product.
 5. Approve database schema, preflight, backup, reindex, downgrade, and incident
@@ -195,12 +218,15 @@ weight.
 
 | Gate | Status |
 | --- | --- |
-| Exact parent-relative rule | **ACCEPTED FOR INDEPENDENT REVIEW** |
+| Prior design review at `ddb5c8e` | **FAIL — REVISE AND RE-REVIEW** |
+| v1.6-r1 corrected design | **PROPOSED FOR INDEPENDENT RE-REVIEW** |
+| Exact parent-relative rule | **RETAINED; CONCEPT VALIDATED BY REVIEW** |
 | Modern lineage compatibility | **GO, conditional on no production post-genesis history** |
-| Protocol epoch separation | **ACCEPTED FOR INDEPENDENT REVIEW** |
-| Checkpoint finality | **NOT PART OF THE ACCEPTED DESIGN** |
+| Protocol epoch separation | **PROTOCOL 5 PROPOSED FOR RE-REVIEW** |
+| Checkpoint finality | **NOT PART OF THE CORRECTED DESIGN** |
 | Legacy testnet import | **EXCLUDED** |
-| Independent design review | **AUTHORIZED / PENDING EXECUTION** |
+| Independent re-review | **PENDING** |
+| Post-review owner acceptance | **PENDING** |
 | Consensus implementation | **NO-GO** |
 | Merge to release Core | **NO-GO** |
 | Deployment | **NO-GO** |
@@ -215,4 +241,10 @@ weight.
 - [v1.6 adversarial matrix](../exchange/VISION_STRICT_HEIGHT_V1_6_ADVERSARIAL_TEST_MATRIX.md)
 - [v1.6 rollout and recovery plan](../exchange/VISION_STRICT_HEIGHT_V1_6_ROLLOUT_RECOVERY_PLAN.md)
 - [v1.6 independent review package](../exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_PACKAGE.md)
+- [v1.6-r1 review response](../exchange/VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R1.md)
+- [v1.6-r1 database migration protocol](../exchange/VISION_STRICT_HEIGHT_V1_6_DATABASE_MIGRATION_PROTOCOL_R1.md)
+- [v1.6-r1 downgrade prevention](../exchange/VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R1.md)
+- [v1.6-r1 incident runbook](../exchange/VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R1.md)
+- [v1.6-r1 network/database census attestation](../exchange/VISION_STRICT_HEIGHT_V1_6_NETWORK_CENSUS_ATTESTATION_R1.md)
+- [independent review report](../exchange/review/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_REPORT.md)
 - [Consensus Boundaries](../CONSENSUS_BOUNDARIES.md)

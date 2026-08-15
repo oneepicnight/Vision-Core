@@ -1,221 +1,195 @@
-# Vision-Core v1.6 — Strict Height Rollout and Recovery Plan
+# Vision-Core v1.6-r1 — Strict Height Rollout and Recovery Plan
 
-- Status: proposed operations design; no deployment authority
-- Target: rebuilt modern Vision-Core network before production dependence
-- Rollback principle: before launch, revert the candidate; after strict-network
-  operation begins, halt or correct forward—do not downgrade to a broader validator
+- Status: corrected operations design; independent re-review pending
+- Runtime implementation: **NO-GO**
+- Deployment: **NO-GO**
+- Target identity: protocol `5`, consensus diagnostic version `4`, ruleset
+  `vision-mainnet-consensus-v4-strict-height-v1`
+- Rollback boundary: before launch, abandon the candidate; after strict-network
+  operation, halt or correct forward—never downgrade to protocol 4
 
-## Deployment premise
+This plan is governed by three normative documents:
 
-This plan assumes:
+1. [database migration protocol r1](VISION_STRICT_HEIGHT_V1_6_DATABASE_MIGRATION_PROTOCOL_R1.md);
+2. [mechanical downgrade prevention r1](VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R1.md); and
+3. [incident response runbook r1](VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R1.md).
 
-1. modern Vision-Core is the authoritative network identity going forward;
-2. no authoritative post-genesis production Core history exists;
-3. the 37,015-block and Constellation databases remain archived testnets;
-4. strict height applies from the first child of Core genesis;
-5. all participating validators enter one new protocol epoch; and
-6. no legacy testnet import is included in the release.
+If this summary conflicts with a normative document, the safer fail-closed
+requirement controls and the conflict is a blocking review finding.
 
-If any premise becomes false, deployment stops and returns to design review.
+## Deployment premises
 
-## Phase 0 — owner and design gates
+The design assumes modern Vision-Core is the future network identity, strict
+height applies from its first post-genesis block, legacy testnet import is out
+of scope, and no authoritative post-genesis production Core history exists.
+The last premise is not accepted on memory alone: it requires the signed
+[network and database census](VISION_STRICT_HEIGHT_V1_6_NETWORK_CENSUS_ATTESTATION_R1.md)
+before post-review owner acceptance and again at release freeze.
 
-Before runtime work:
+Discovery of contrary evidence stops the work and returns it to design and
+network-identity review. Neither the old 37,015-block Vision Node testnet nor
+the synthetic Constellation testnet may be silently promoted or imported.
 
-- accept or revise ADR 0016;
-- select exact protocol/consensus version identifiers;
-- decide explicitly whether legacy Vision Node testnet import is excluded;
-- approve database schema, preflight, backup, reindex, and incident authority;
-- approve rollback and launch topology;
-- complete independent design review with no blocking findings; and
-- authorize a named isolated implementation branch and scope.
+## Phase 0 — design and authority gates
 
-No release branch is used for experimental implementation.
+Before implementation authorization:
 
-## Phase 1 — characterization and implementation candidate
+- corrected r1 receives independent review with no open Critical or High;
+- the reviewer uses the exact disposition vocabulary in the re-review package;
+- the repository owner records a new post-review disposition;
+- the signed census is complete, with every known operator and database
+  classified;
+- protocol, consensus, ruleset, schema, and migration IDs remain exact;
+- the repository owner approves named implementation scope only; and
+- Core release, deployment, VIS timelocks, and Exchange production remain
+  separately prohibited.
 
-The future implementation series should remain separable:
+The previous acceptance applied only to the design sent for review. The review
+failed. It cannot be treated as implementation authorization for r1.
 
-1. deterministic characterization tests showing the broad-rule defect;
-2. shared parent-relative validation helper and primary `apply_block` rule;
-3. reorg/startup defense-in-depth checks;
-4. mining checked arithmetic;
-5. database preflight and staged reindex behavior;
-6. protocol epoch isolation and handshake vectors;
-7. operator diagnostics/readiness behavior; and
-8. documentation and release evidence.
+## Phase 1 — future implementation candidate
 
-Consensus logic, persistence migration, protocol identity, and documentation
-should remain distinct commits where review and rollback boundaries permit.
+If separately authorized, implementation remains isolated and reviewable:
 
-## Phase 2 — offline database census
+1. characterization tests preserving the reproduced broad-validator defect;
+2. terminal-height and parent-relative consensus validation;
+3. reorg/startup defense in depth;
+4. checked height-derived reward, epoch, snapshot, index, and mining arithmetic;
+5. schema-2 migration and activation tooling;
+6. strict-root storage and downgrade-residue detection;
+7. protocol-5 handshake and ruleset diagnostics;
+8. signed launch/directive verification and readiness gates; and
+9. documentation and frozen release evidence.
 
-Inventory every database intended for the modern launch. For each record:
+No future implementation is permitted to weaken the normative database,
+downgrade, or incident contracts merely to simplify runtime work.
 
-- absolute path and operator purpose;
-- Core commit/version and configuration provenance;
-- database file hashes from a stopped-node copy;
-- genesis, tip hash, claimed tip height, and canonical block count;
-- strict parent-path validation result;
-- full replay/state/snapshot result;
-- side-block disposition; and
-- classification: fresh, genesis-only, qualification, soak, malformed,
-  unsupported legacy, or unknown.
+## Phase 2 — signed census and offline database admission
 
-Only fresh/genesis-only stores or fully validated sequential Core stores may
-enter later rehearsal. Qualification and soak chains remain test evidence; they
-do not become production history by passing.
+All known repositories, binaries, nodes, peers, archives, databases, bootstrap
+files, and operator-held copies are enumerated in the signed census. Every
+database is classified as fresh, genesis-only, qualification, soak, malformed,
+unsupported legacy, or unknown. Unknown is a blocking result.
 
-## Phase 3 — isolated node and database qualification
+Only fresh/genesis-only stores or sequential Core stores admitted by the r1
+migration protocol may proceed. Passing qualification does not convert a test
+chain into production history.
 
-For each supported database class:
+## Phase 3 — migration and restore qualification
 
-1. stop all node processes and acquire exclusive DB ownership;
-2. create and verify an immutable backup/copy;
-3. run read-only tip-hash/parent-path preflight;
-4. produce a machine-readable report;
-5. build any destination database separately;
-6. replay and reconstruct indexes, work, state, and snapshots;
-7. flush, close, reopen, and repeat validation;
-8. run crash/interruption fixtures; and
-9. preserve source and evidence without in-place repair.
+For every admitted source:
 
-Malformed or ambiguous databases are quarantined. A tool never chooses a
-replacement tip, renumbers a block, or imports an old testnet automatically.
+1. stop the node and record exclusive ownership;
+2. hash the original without opening it;
+3. create a verified sealed evidence copy that is never opened;
+4. create the only disposable working copy that database APIs may open;
+5. reconstruct canonical ancestry by parent hash from the tip hash;
+6. replay and independently derive indexes, work, state, and snapshots;
+7. build a new schema-2 destination in `BUILDING` state;
+8. flush, close, reopen, validate, hash, and obtain both required signatures;
+9. atomically select one admitted `COMPLETE` store with immutable control
+   artifacts using `ACTIVE.json`; and
+10. complete a restore drill into a separate clean root.
 
-## Phase 4 — closed multi-node rehearsal
+Any mutation or hash change in the source or sealed copy is a failure. An
+interrupted or unsigned destination can never become active. Retry uses a new
+migration/store ID and retains the failed attempt as evidence.
 
-Use isolated ports, data directories, and no public seed addresses.
+## Phase 4 — mechanical downgrade qualification
 
-Minimum topology:
+The strict package uses only `VISION_STRICT_DATA_DIR` and a schema-2 root/store
+layout that protocol-4 Core cannot resolve as its `chain.db`. Strict startup
+recursively detects sibling or nested legacy residue and fails before storage
+open, mining, sync, relay, transaction admission, or mutating API readiness.
 
-- four strict nodes with independent databases and miners;
-- one protocol-4 broad-rule node proving handshake isolation;
-- a malicious fixture peer serving valid-PoW malformed heights; and
-- an independent observer/harness.
+The downgrade matrix `DOWN-001` through `DOWN-009` must pass. Recovery from
+residue copies the verified strict store into a new clean root; nobody repairs,
+deletes, or reuses the contaminated root in place.
 
-Required scenarios:
+## Phase 5 — four-node closed rehearsal
 
-- normal mining and convergence;
-- competing valid children and cumulative-work reorg;
-- higher-work malformed fork rejection;
-- partition, independent mining, reconnect, and convergence;
-- node/process crash and full persistence restart;
-- stale snapshot and damaged-index rejection;
-- liar height/work advertisements;
-- all nodes disappearing and later reconstructing the same chain; and
-- bounded resource behavior under extreme-height/orphan input.
+The repository owner signs `STRICT_LAUNCH_MANIFEST.json`, naming the Incident
+Commander key, every mandatory node/operator key, exact artifacts, strict
+identity, database roots, configured directive channels, and rehearsal window.
 
-Any validity disagreement, unexplained nondeterminism, partial persistence, or
-unsafe mixed-version communication stops the release.
+Use isolated ports and no public seeds. The minimum topology is four strict
+nodes with independent stores and miners, one protocol-4 incompatibility
+fixture, one malicious malformed-height peer, and an independent observer.
 
-## Phase 5 — frozen release candidate
+While state is `STAGED` or `PARTIAL_LAUNCH`, mining, relay, transaction
+admission, and production readiness remain disabled. `ACTIVE` requires every
+mandatory node to attest the exact manifest; a majority is insufficient.
 
-The candidate is frozen by full commit and tree. Run all gates required by the
-consensus, protocol, persistence, and release rows of `TESTING_POLICY.md`, plus
-the v1.6 adversarial matrix and independent harness.
+Exercise normal convergence, valid reorg, malformed higher-work rejection,
+partition/rejoin, process and persistence restart, interrupted migration,
+downgrade residue, snapshot/index failure, liar advertisements, local halt,
+signed global halt, evidence freeze, lost-node restore, corrected-candidate
+qualification, unanimous resume, and all `INC-*` vectors.
 
-Release evidence must include:
+## Phase 6 — frozen release qualification
 
-- exact source, binaries, toolchain, and configuration hashes;
-- exact protocol/consensus/genesis/network/economics/PoW identities;
-- DB preflight and staged-reindex artifact hashes;
-- focused/full test commands and counts;
-- multi-node logs and final hashes;
-- warning and ignored-test counts;
-- independent review disposition; and
-- explicit owner authorization for promotion, tag, and network launch.
+Freeze full commit, tree, binaries, toolchain, dependencies, configuration,
+identities, migration reports, database roots, launch manifest, and operator
+keys. Run all consensus/protocol/persistence/release gates in `TESTING_POLICY.md`,
+the full r1 adversarial matrix, and an independent model.
 
-## Phase 6 — launch
+Repeat the signed network/database census. Any missing operator, database,
+unknown lineage, artifact mismatch, open Critical/High, or incomplete rehearsal
+blocks promotion. Release promotion, tag, publication, and network launch each
+require explicit authority beyond design approval.
 
-Preferred modern-network launch posture:
+## Phase 7 — launch and partial rollout
 
-- initialize from fresh or validated genesis-only databases;
-- permit no protocol-4 peers;
-- expose no height-dependent asset method;
-- monitor parent-height rejections, peer-version mismatches, sync progress,
-  tip/work convergence, restart results, and resource bounds;
-- keep Desktop/wallet readiness fail-closed on Core incompatibility; and
-- retain signed launch evidence and backups.
+Launch uses the signed manifest and incident state machine:
 
-No node joins merely because its directory is named `mainnet`. Identity and
-preflight must pass cryptographically and structurally.
+```text
+DESIGN -> STAGED -> PARTIAL_LAUNCH -> ACTIVE
+```
 
-## Halt conditions
+No production service is available until all mandatory nodes are present and
+identical. A cohort change requires an owner-signed manifest amendment; an
+operator cannot silently remove a missing node. Protocol-4 peers never exchange
+blocks with protocol-5 nodes.
 
-Immediately stop activation or launch when:
+Strict height alone authorizes no height-dependent asset. VIS timelocks and
+Vision Exchange value movement remain **NO-GO**.
 
-- a post-genesis production Core lineage is discovered;
-- strict validators disagree on a serialized candidate;
-- an old peer exchanges blocks despite epoch mismatch;
-- any ingestion path bypasses `apply_block`;
-- a malformed-height candidate reaches side/canonical persistence or work;
-- restart/reindex changes tip, state root, or cumulative work;
-- preflight needs to guess a tip or repair a source DB;
-- a validation failure is nondeterministic or unexplained;
-- independent review has an open critical/high finding; or
-- rollback/recovery authority is unclear for the observed failure.
+## Halt and recovery
 
-## Rollback boundaries
+Each operator may halt locally on an objective trigger without waiting for the
+Incident Commander. The Incident Commander coordinates a signed global
+directive. Directives are canonical JSON, domain-separated, signed, sequenced,
+expiring, chained to the prior directive hash, and delivered over both
+configured channels.
 
-### Before a strict block is used by an approved launch network
+Triggers include validator disagreement, old-protocol block exchange,
+malformed persistence/work eligibility, restart mismatch, identity or binary
+mismatch, downgrade residue, newly discovered production history, and key
+compromise. Operators follow the exact stop/evidence sequence in the incident
+runbook and preserve two independently hashed offline copies.
 
-The unpromoted candidate may be abandoned. Preserve its commit and evidence,
-return operators to the prior development release using separate known-good
-test databases, and correct through a new candidate. Do not rewrite the failed
-commit or evidence.
+Recovery state is:
 
-### After strict-network operation begins
+```text
+ACTIVE -> HALT_DECLARED -> EVIDENCE_FROZEN -> RECOVERY_CANDIDATE
+       -> REQUALIFYING -> RESUME_AUTHORIZED -> ACTIVE
+```
 
-Do not run a protocol-4 broad validator against strict-network data or peers.
-The old validator accepts blocks that the strict network rejects, so downgrade
-is a consensus retreat even when the existing chain happens to be sequential.
+Resume requires corrected frozen artifacts, all invalidated gates, the complete
+four-node rehearsal, unanimous mandatory-operator acknowledgement, and a valid
+owner/Incident Commander resume directive. No recovery path leads to protocol
+4. A reset or new genesis is a separate signed governance decision.
 
-Recovery options are:
+## Remaining gates, not design gaps
 
-1. halt affected nodes while preserving DB and logs;
-2. deploy an independently reviewed forward correction that retains the strict
-   rule and network epoch; or
-3. invoke an owner-approved chain/database incident plan.
+- independent r1 re-review;
+- signed owner/operator census completion;
+- post-review owner acceptance;
+- any implementation authorization;
+- implementation and attack of implementation;
+- release qualification and authority;
+- deployment authority;
+- VIS timelock maturity; and
+- cross-chain atomicity and Exchange production approval.
 
-Restoring a prelaunch database is not a way to rewrite already shared strict
-history. Any network-wide reset or new genesis is a separate governance event.
-
-## Failure recovery table
-
-| Failure | Required response |
-| --- | --- |
-| Candidate test failure before promotion | Preserve evidence, fix forward on a new candidate, rerun invalidated gates. |
-| Preflight finds malformed height | Quarantine source; no renumber/import; determine provenance. |
-| Preflight finds index-only corruption with clean parent path | Keep source read-only; owner-approved staged rebuild only. |
-| Migration/reindex interruption | Reject incomplete destination; source remains authoritative evidence. |
-| Strict node receives malformed higher-work chain | Reject, record bounded diagnostics, investigate peer; do not follow work. |
-| Strict nodes disagree | Halt network rollout; preserve exact block/DB/binary evidence. |
-| Snapshot mismatch | Reject snapshot; replay only from verified canonical ancestry. |
-| Protocol-4 peer accepted | Treat as compatibility failure; halt rollout. |
-| Post-launch validator defect | Halt or forward-correct under incident authority; no broad-rule downgrade. |
-| Lost/corrupt local database | Restore verified strict backup or fresh strict sync; never import ambiguous testnet data. |
-
-## Height-dependent asset maturity
-
-Strict launch does not authorize VIS timelocks. A later owner decision must set
-an evidence-based maturity gate after:
-
-- stable strict operation and restarts;
-- independent node convergence;
-- reorg and incident drills;
-- native lock/claim/refund implementation review; and
-- cross-chain timeout/atomicity approval.
-
-Until then, Core may enforce strict height while Exchange production remains
-**NO-GO**.
-
-## Owner decisions still required
-
-- exact strict protocol and consensus versions;
-- legacy testnet import: excluded or separate supported product;
-- database schema/migration and retention policy;
-- authorized launch participants and topology;
-- incident commander and halt/resume authority;
-- release promotion/tag/publication actions; and
-- post-launch maturity threshold for height-dependent value.
+This document authorizes none of them.

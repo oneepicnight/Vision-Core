@@ -1,6 +1,6 @@
 # Vision-Core v1.6 — Strict Height Adversarial Test Matrix
 
-- Status: test design only
+- Status: corrected r1 test design; independent re-review pending
 - Runtime tests added: none
 - Public-network traffic: none
 - Acceptance target: every origin, fork, persistence, and recovery path reaches
@@ -38,6 +38,10 @@ For every rejected block assert:
 | `HGT-010` | `u64::MAX → any` | Reject checked parent overflow before dependent work. |
 | `HGT-011` | malformed header with matching malformed coinbase | Reject continuity despite internal agreement. |
 | `HGT-012` | malformed height with valid PoW/state root | Reject continuity despite all other validity. |
+| `HGT-013` | `MAX_BLOCK_HEIGHT - 1 → MAX_BLOCK_HEIGHT` | Accept the height predicate. |
+| `HGT-014` | `MAX_BLOCK_HEIGHT → any` | Reject `TerminalHeightReached` before dependent work. |
+| `HGT-015` | any child numbered above `MAX_BLOCK_HEIGHT` | Reject before reward, epoch, PoW, work, state, or persistence. |
+| `HGT-016` | terminal-height block in debug and optimized builds | Identical acceptance, reward, epoch, snapshot, mining, and restart results. |
 
 Repeat numeric vectors across debug and optimized builds. Outcomes must match.
 
@@ -113,7 +117,29 @@ Run `HGT-003`, `HGT-007`, `HGT-009`, `HGT-010`, and `HGT-012` through:
 | `DB-015` | Reindex repeated | Idempotent logical result and identical evidence fields. |
 | `DB-016` | Old Vision Node or Constellation DB | Unsupported identity/encoding rejected unless separate import is approved. |
 
-## G. Network epoch and mixed versions
+## G. Migration protocol and interruption safety
+
+Run these cases against the normative r1 migration design, using copies and
+synthetic fixtures only. No production database may be a test target.
+
+| ID | Probe | Required result |
+| --- | --- | --- |
+| `MIG-001` | Preflight a supported source | Original source is never opened; source and sealed-copy hashes remain unchanged. |
+| `MIG-002` | Tool needs database APIs | Only a verified disposable working copy is opened. |
+| `MIG-003` | Unsupported/ambiguous schema | Reject before invoking any source parser. |
+| `MIG-004` | Interrupt while destination is `BUILDING` | Destination cannot become active or start a node. |
+| `MIG-005` | Interrupt after flush but before completion manifest | Reopen rejects destination as incomplete. |
+| `MIG-006` | Tamper with complete store file or manifest | Hash/signature verification fails closed. |
+| `MIG-007` | Omit either required signature | `ACTIVE.json` cannot be written or honored. |
+| `MIG-008` | Cross-filesystem activation attempt | Reject; no non-atomic pointer replacement. |
+| `MIG-009` | Valid completion and activation | Atomic pointer resolves one admitted `COMPLETE` store with immutable control artifacts. |
+| `MIG-010` | Side blocks exist in source | Preserve in quarantine evidence; never import as reorg-eligible blocks. |
+| `MIG-011` | Rebuilt snapshot/index/work/state | Reopen and full replay reproduce recorded tip, state, and work. |
+| `MIG-012` | Restore drill from retained strict backup | Fresh root independently reaches the same verified active store. |
+| `MIG-013` | Retry a failed migration | New migration/store ID required; failed destination remains evidence. |
+| `MIG-014` | Source, sealed copy, and reports after every failure injection | Recorded hashes and manifests remain byte-identical. |
+
+## H. Network epoch and mixed versions
 
 | ID | Topology | Required result |
 | --- | --- | --- |
@@ -126,17 +152,31 @@ Run `HGT-003`, `HGT-007`, `HGT-009`, `HGT-010`, and `HGT-012` through:
 | `NET-007` | Strict node downgraded after operation | Startup/runbook marks unsupported and refuses unsafe DB/network use. |
 | `NET-008` | Four strict nodes mine, partition, rejoin, and restart | All converge to the same valid higher-work strict chain. |
 
-## H. Mining and boundary arithmetic
+## I. Mechanical downgrade prevention
+
+| ID | Probe | Required result |
+| --- | --- | --- |
+| `DOWN-001` | Launch protocol-4 binary with strict root as its data directory | It cannot open strict store; active data unchanged; sibling residue later detected. |
+| `DOWN-002` | Launch protocol-4 binary with `store-v2.sled` as its data root | It creates at most nested legacy residue; strict data keys unchanged; strict restart rejects. |
+| `DOWN-003` | Deliberately expose schema 2 through unsupported path manipulation | Sentinel makes legacy startup fail before services/application writes; record any sled-open file changes. |
+| `DOWN-004` | Strict package receives only `VISION_DATA_DIR` | Startup rejects before opening storage; no fallback. |
+| `DOWN-005` | Strict package receives both legacy and strict variables | Startup rejects as ambiguous. |
+| `DOWN-006` | Strict root identity differs from signed manifest | Reject before sled open. |
+| `DOWN-007` | Protocol-4 and protocol-5 peers connect in both directions | Both reject before block exchange. |
+| `DOWN-008` | Strict blocks arrive out of band | Unified strict validator applies; handshake is irrelevant. |
+| `DOWN-009` | Recover from sibling/nested downgrade residue | New clean root reproduces prior tip/state; contaminated root remains evidence. |
+
+## J. Mining and boundary arithmetic
 
 | ID | Probe | Required result |
 | --- | --- | --- |
 | `MINE-001` | Ordinary parent | Candidate uses checked parent plus one. |
-| `MINE-002` | Parent number `u64::MAX` fixture | Job construction fails without wrapping or panic. |
+| `MINE-002` | Parent number `MAX_BLOCK_HEIGHT` fixture | Job construction fails with `TerminalHeightReached`, without wrapping or panic. |
 | `MINE-003` | Mutated local solution height | `submit_solution` reaches `apply_block` and rejects. |
 | `MINE-004` | Stale job after canonical tip change | Existing stale-work protections remain; strict height checked against named parent. |
 | `MINE-005` | Multiple honest miners | Locally built blocks are sequential and remotely accepted identically. |
 
-## I. Crash, restart, and resource limits
+## K. Crash, restart, and resource limits
 
 | ID | Probe | Required result |
 | --- | --- | --- |
@@ -147,7 +187,24 @@ Run `HGT-003`, `HGT-007`, `HGT-009`, `HGT-010`, and `HGT-012` through:
 | `REC-005` | Extreme height fields in peer or DB input | Bounded CPU/memory and no height-sized loop. |
 | `REC-006` | Repeated invalid peers | Bounded diagnostics and deterministic peer handling. |
 
-## J. Independent differential validation
+## L. Partial rollout and incident authority
+
+| ID | Probe | Required result |
+| --- | --- | --- |
+| `INC-001` | One mandatory operator absent during partial launch | Mining, relay, transaction admission, and production readiness remain disabled. |
+| `INC-002` | Operator observes a halt trigger before a signed directive | Operator can halt locally and preserve evidence without waiting. |
+| `INC-003` | Signed halt directive delivered through either configured channel | Every operator verifies authority, sequence, expiry, prior hash, and manifest identity. |
+| `INC-004` | Replay, expired, out-of-order, or wrong-key directive | Reject and retain as evidence; do not resume. |
+| `INC-005` | Halt during mining/sync/reorg/migration | Exact stop sequence produces no further mutation after exclusive store close. |
+| `INC-006` | Evidence freeze | Two independently hashed offline copies and signed manifests exist before recovery. |
+| `INC-007` | One node loses its database | Restore verified strict backup or fresh strict sync; never open protocol-4 data. |
+| `INC-008` | Strict nodes disagree on block validity | Network remains halted pending corrected candidate and full requalification. |
+| `INC-009` | Protocol-4 block exchange is observed | Treat as epoch failure; halt all mandatory nodes. |
+| `INC-010` | Resume directive has less than required unanimous operator acknowledgement | Resume prohibited. |
+| `INC-011` | Corrected release candidate | Full qualification, four-node rehearsal, and signed owner resume authorization required. |
+| `INC-012` | Reset/new genesis proposed | Separate signed governance decision; never disguised as rollback or database repair. |
+
+## M. Independent differential validation
 
 Freeze canonical fixtures for all base vectors and representative fork/database
 cases. A second harness must consume serialized blocks and parent identities,
@@ -162,6 +219,9 @@ Required differential properties:
 - primary/independent result equivalence;
 - unchanged hashes and state for valid existing strict chains; and
 - precise first divergence for malformed histories.
+
+The independent model must also implement `MAX_BLOCK_HEIGHT = 269_107_199`
+as a terminal value, exercise `MAX-1 → MAX`, and reject every child of `MAX`.
 
 ## Required implementation evidence later
 

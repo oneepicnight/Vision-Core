@@ -1,13 +1,13 @@
 # Vision-Core v1.6 — Strict Height Consensus Specification
 
-- Status: accepted for independent adversarial design review; no runtime authorization
+- Status: v1.6-r1 corrected design pending independent re-review; no runtime authorization
 - Date: 2026-08-15, America/New_York
 - Issue: `VIS-HEIGHT-01`
 - Source baseline: `1438110023a6a2c6b673b9fe6369b58ff63d5683`
 - Runtime source delta from `origin/main` `890c98a02c7147e166805fe52002d22d1fcd81f9`: none
 - Proposed activation: unconditional from the first non-genesis block in a new
   modern Vision-Core validator/network epoch
-- Consensus implementation: **NO-GO pending independent review and separate authorization**
+- Consensus implementation: **NO-GO**
 
 ## Executive result
 
@@ -47,7 +47,7 @@ In scope:
 Out of scope:
 
 - Rust implementation or tests;
-- selecting actual protocol/version numbers;
+- changing the r1 review identities without a new design review;
 - modifying genesis, header encoding, VisionX, difficulty, rewards, or fork
   choice;
 - importing the old Vision Node testnet into Core;
@@ -100,6 +100,25 @@ if B.header.number != expected:
 
 No saturating, wrapping, platform-width, floating-point, or inferred-vector
 arithmetic is permitted.
+
+### Maximum and terminal height
+
+The r1 ruleset defines:
+
+```text
+MAX_BLOCK_HEIGHT = HALVING_INTERVAL * 128 - 1
+                 = 269_107_199
+```
+
+This keeps the current `u128` reward shift within `0..=127` and remains within
+32-bit `usize` range. A candidate above the maximum is invalid. A valid block
+at the maximum is the terminal chain tip; candidate construction stops and
+every attempted child returns `TerminalHeightReached` before dependent work.
+
+Implementation review must audit every height-derived addition, range, shift,
+epoch, allocation, index conversion, snapshot, reorg, persistence, API, and
+mining operation. Debug/release behavior must match at `MAX-1`, `MAX`, and an
+attempted child.
 
 ### Required rejection effects
 
@@ -203,18 +222,22 @@ configured genesis
 
 There is no in-chain activation height. The validator rule is unconditional.
 
-The network epoch must include:
+The corrected network epoch freezes for re-review:
 
-- an exact `PROTOCOL_VERSION` change so protocol-4 peers are rejected;
-- an exact `CONSENSUS_VERSION` update for diagnostics/release identity;
+- `PROTOCOL_VERSION = 5`, rejecting protocol-4 peers;
+- `CONSENSUS_VERSION = 4` for diagnostics/release identity;
+- ruleset ID `vision-mainnet-consensus-v4-strict-height-v1`;
+- database schema `2` and migration protocol
+  `vision-strict-migration-v1`;
 - immutable genesis, economics, VisionX, and network identity checks; and
 - release documentation declaring the broad and strict validators
   incompatible.
 
 Adding an independently validated consensus-rules fingerprint to the handshake
 is a reviewable hardening option, not required by this proposal if the exact
-protocol epoch already partitions peers. The exact constants are owner-selected
-only after review.
+protocol epoch already partitions peers. Protocol `5`, diagnostic consensus
+version `4`, and the ruleset ID above are the exact r1 review proposal; any
+change requires re-review.
 
 ### Preconditions
 
@@ -258,9 +281,12 @@ Outcomes:
 | Missing parent, cycle, tip conflict, wrong genesis/network | Halt and quarantine. |
 | Old Vision Node/Constellation encoding | Reject as unsupported unless a separate import product is approved. |
 
-Any replacement indexes, state, and snapshots are built in a separate database
-or namespace, flushed, reopened, and revalidated. No live database is repaired
-in place. Exact schema and migration markers remain owner decisions.
+The complete normative procedure is defined in
+[Strict Database Preflight and Migration Protocol r1](VISION_STRICT_HEIGHT_V1_6_DATABASE_MIGRATION_PROTOCOL_R1.md).
+It uses a sealed evidence copy and disposable working copy so the source is
+never opened, schema-2 BUILDING/COMPLETE/ACTIVE states, signed reports, side
+block quarantine, durable reopen/restore proof, and atomic activation. No live
+database is repaired in place.
 
 ## Restart, snapshot, and readiness
 
@@ -289,6 +315,17 @@ compatibility mode.
 - After strict-network launch, recovery is a corrected strict release or halt,
   never rejoining the broad-rule epoch.
 
+Mechanical prevention is defined in
+[Downgrade Prevention r1](VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R1.md):
+strict Core uses `VISION_STRICT_DATA_DIR`, a signed active pointer, and
+`store-v2.sled`; it never consumes the legacy `VISION_DATA_DIR/chain.db`
+layout. Legacy launches against supported strict roots cannot address the
+active strict store, and strict startup rejects sibling/nested legacy residue.
+
+Partial-launch, halt, evidence, correction, and resume authority is defined in
+the signed state machine in
+[Incident Response Runbook r1](VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R1.md).
+
 ## Exchange consequences
 
 Strict height is necessary but not sufficient for height-locked VIS assets.
@@ -308,10 +345,11 @@ Until then, native VIS lock/claim/refund and production Exchange remain
 
 | Gate | Required evidence |
 | --- | --- |
-| Review authorization | ADR accepted for independent adversarial review. |
-| Version epoch | Owner-selected exact constants and handshake vectors. |
-| Database policy | Approved schema/preflight/reindex/backup design. |
-| Independent design review | No open critical/high findings. |
+| Prior review | `REVISE AND RE-REVIEW`; three HIGH findings accepted. |
+| Corrected design | r1 independently re-reviewed with no open critical/high findings. |
+| Version epoch | Protocol 5/consensus 4/ruleset mapping approved after re-review. |
+| Database policy | Schema-2 migration, downgrade, backup, and interruption design approved. |
+| Incident policy | Signed authority/state machine and closed-topology rehearsal approved. |
 | Post-review design approval | Owner explicitly approves the corrected design after review. |
 | Implementation authorization | Owner separately authorizes a named isolated Core implementation. |
 | Characterization regression | Tests fail on current broad validator for the expected reason. |
@@ -319,7 +357,8 @@ Until then, native VIS lock/claim/refund and production Exchange remain
 | Expanded validation | Exact vectors, release suite, VisionX, persistence, restart, reorg, snapshots, sync, and multi-node evidence. |
 | Release authorization | Separately approved candidate commit and immutable release process. |
 
-Owner acceptance authorizes independent adversarial review of this design only.
+The prior owner acceptance authorized review only; that review failed. The r1
+revision requires independent re-review and a later owner disposition.
 No item in this document authorizes implementation.
 
 ## Source evidence map
