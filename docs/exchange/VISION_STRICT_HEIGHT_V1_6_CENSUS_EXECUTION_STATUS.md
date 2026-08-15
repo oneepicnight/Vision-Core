@@ -95,7 +95,7 @@ All paths below are relative to `docs/exchange/evidence/strict-height-census-v1`
 | `VISION_STRICT_HEIGHT_V1_6_LOCAL_LEGACY_DATABASES.csv` | `035f48cbbd300a8c0053ccd4f7e3a8f667e74137de0633ded5681bb03c684da3` |
 | `VISION_STRICT_HEIGHT_V1_6_LOCAL_BINARIES.csv` | `316c6e6caa4fef1bace1064859536de8ec9282e96112cbe161e0496105f83223` |
 | `VISION_STRICT_HEIGHT_V1_6_LOCAL_CENSUS_SUMMARY.json` | `7300be1f263d68996788fafb2926f08f01f205442c4b7c7c2a87cbb3d15a1929` |
-| `VISION_STRICT_HEIGHT_V1_6_LOCAL_CENSUS_OUTPUT_SHA256.csv` | `945ce67221da3f3dbd6765c317588b5a6a99e95313bd812d9811db1c61de7c87` |
+| `VISION_STRICT_HEIGHT_V1_6_LOCAL_CENSUS_OUTPUT_SHA256.csv` | `945ce67221da3f3dbd6765c317588b5a6a99e95313bd812d9811ac9f39b4a4ba` |
 
 The reproducible non-production tool is
 `docs/exchange/review/strict_height_local_census_inventory.ps1`.
