@@ -2,7 +2,7 @@
 
 ## Status Date
 
-2026-08-11, America/New_York.
+2026-08-15, America/New_York.
 
 This file distinguishes the immutable v1.0.4 release tag from the current
 authoritative `main` development baseline. They must not be conflated.
@@ -256,6 +256,23 @@ remains in the linked policy or ledger.
 | OD-10 | Choose the recovery method for a failed candidate after authoritative-branch promotion. | [RELEASE_PROCESS.md](RELEASE_PROCESS.md) |
 | OD-11 | Define emergency chain and database incident-recovery authority and procedures. | [ENGINEERING_PLAYBOOK.md](ENGINEERING_PLAYBOOK.md) |
 | OD-12 | Approve the exact scope and compatibility classification of the planned Vision-Core v1.1.0 milestone. | [ROADMAP.md](ROADMAP.md) |
+
+## Current Consensus Design Review: Strict Height v1.6
+
+The repository owner has accepted ADR 0016 as the baseline for independent
+adversarial design review. The accepted design requires every modern
+Vision-Core non-genesis block to derive its number as its verified parent
+number plus one using checked arithmetic, separates strict validators into a
+new incompatible protocol epoch, adds no checkpoint finality, and excludes old
+Vision Node/Constellation testnet import from this release scope.
+
+This is design-review authorization only. Core implementation, release-Core
+merge, deployment, VIS timelocks, and Vision Exchange production remain
+**NO-GO**. Any implementation requires a later explicit authorization after
+the design is independently attacked, corrected if necessary, and approved.
+
+See [ADR 0016](DECISIONS/0016_strict_parent_relative_height.md) and the
+[independent review package](exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_PACKAGE.md).
 
 ## Current Work: Distributed-Network Validation
 

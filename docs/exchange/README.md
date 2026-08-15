@@ -1,6 +1,6 @@
 # Vision Exchange v1.6 Design Track
 
-- Status: native VIS primitive specification and threat-analysis only
+- Status: strict-height design accepted for independent review; no runtime authority
 - Date: 2026-08-14, America/New_York
 - Branch: `design/vision-exchange-v1`
 - Baseline: Vision-Core `origin/main` at
@@ -17,7 +17,8 @@
 - Height activation design: **GO for owner and independent review**
 - Height-dependent VIS implementation: **NO-GO**
 - Authoritative lineage investigation: **RESOLVED — separate obsolete testnets**
-- Strict parent-relative height design: **GO TO INDEPENDENT REVIEW**
+- Strict parent-relative height design: **ACCEPTED FOR INDEPENDENT REVIEW**
+- Independent adversarial design review: **AUTHORIZED / PENDING**
 - Strict-height consensus implementation: **NO-GO**
 
 This track begins the Vision Exchange v1 architecture without modifying or
@@ -67,9 +68,9 @@ The proposed first proof pair is VIS/BTC.
 - [Proposed native VIS primitive decision](../DECISIONS/0013_native_vis_swap_primitive_specification.md)
 - [Proposed block-height characterization decision](../DECISIONS/0014_vision_block_height_characterization.md)
 - [Proposed height compatibility and activation decision](../DECISIONS/0015_vision_height_compatibility_activation.md)
-- [Proposed strict parent-relative height decision](../DECISIONS/0016_strict_parent_relative_height.md)
+- [Accepted strict parent-relative height design decision](../DECISIONS/0016_strict_parent_relative_height.md)
 
-## v1.6 strict-height proposal
+## v1.6 strict-height accepted review baseline
 
 v1.5 resolved the apparent historical-lineage conflict. The preserved
 37,015-block database is an obsolete pre-rebuild Vision Node testnet, while the
@@ -87,7 +88,7 @@ is repeated defensively during reorg and database preflight.
 
 Because the proposal applies from the first child of modern Core genesis, it
 does not trust a candidate number for activation and does not add checkpoint
-finality. This design is ready for independent review only. Consensus code,
+finality. This design is owner-accepted for independent adversarial review only. Consensus code,
 database migration, protocol changes, height-dependent assets, and production
 Exchange remain **NO-GO**.
 

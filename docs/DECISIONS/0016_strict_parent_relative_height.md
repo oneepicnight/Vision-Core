@@ -1,6 +1,8 @@
 # 0016: Strict Parent-Relative Block Height
 
-- Status: Proposed
+- Status: Accepted
+- Acceptance scope: independent adversarial design review only
+- Runtime/implementation authority: none
 - Scope: modern Vision-Core consensus design
 - Supersedes: proposed ADR 0015 for modern Vision-Core activation design
 - Depends on: ADR 0014 and the v1.5 authoritative-lineage investigation
@@ -28,7 +30,41 @@ approved post-genesis production Vision-Core lineage was found. Therefore the
 modern network does not need a child-height-selected activation or finalizing
 checkpoint merely to preserve either historical testnet.
 
-## Proposed decision
+## Owner disposition
+
+The repository owner accepts this document as the design baseline to send to
+independent adversarial review. Acceptance does not authorize Core source,
+consensus behavior, protocol constants, persistence, release, deployment,
+timelock, wallet, Desktop, or Exchange production changes.
+
+| Item | Owner disposition |
+| --- | --- |
+| ADR 0016 design | **ACCEPTED FOR INDEPENDENT REVIEW** |
+| Strict-height consensus concept | **ACCEPTED** |
+| Protocol epoch separation | **ACCEPTED** |
+| No checkpoint finality | **ACCEPTED** |
+| Legacy testnet import exclusion | **ACCEPTED** |
+| Core implementation | **NO-GO** |
+| Merge to release Core | **NO-GO** |
+| Deployment | **NO-GO** |
+| VIS timelocks | **NO-GO** |
+| Vision Exchange production | **NO-GO** |
+
+The required lifecycle is:
+
+```text
+design
+  -> attack design
+  -> fix design
+  -> approve design
+  -> separately authorize implementation
+  -> attack implementation
+  -> qualify
+```
+
+This disposition advances only from design to attack-design.
+
+## Accepted design baseline
 
 ### Consensus rule
 
@@ -139,30 +175,35 @@ weight.
 | Silently renumber malformed blocks | Changes committed block bytes, hashes, rewards, PoW, and ledger history. |
 | New genesis solely for strict height | Not presently necessary; remains an owner option if modern network identity changes before launch. |
 
-## Owner decisions required before implementation
+## Decisions and evidence still required before implementation
 
-1. Accept, revise, or reject this exact consensus rule and validation order.
-2. Select the new protocol/consensus epoch identifiers.
-3. Confirm that no authoritative post-genesis production Core lineage exists
-   and freeze the launch evidence supporting that conclusion.
-4. Decide whether legacy Vision Node testnet import is excluded or separately
-   supported.
+1. Complete independent adversarial review and resolve every blocking finding.
+2. Select the exact new protocol/consensus epoch identifiers.
+3. Reconfirm at implementation authorization that no authoritative
+   post-genesis production Core lineage exists and freeze the launch evidence
+   supporting that conclusion.
+4. Keep legacy Vision Node testnet import excluded; any later import is a
+   separately designed and authorized product.
 5. Approve database schema, preflight, backup, reindex, downgrade, and incident
    recovery policy.
 6. Approve the rollout topology and the minimum strict-chain maturity required
    before any height-dependent VIS primitive may hold value.
-7. Approve an isolated implementation only after independent review closes all
-   blocking findings.
+7. Separately authorize an isolated implementation only after independent
+   review closes all blocking findings.
 
 ## Gate
 
 | Gate | Status |
 | --- | --- |
-| Exact parent-relative rule | **PROPOSED** |
+| Exact parent-relative rule | **ACCEPTED FOR INDEPENDENT REVIEW** |
 | Modern lineage compatibility | **GO, conditional on no production post-genesis history** |
-| Legacy testnet import | **OUT OF SCOPE / OWNER DECISION** |
-| Independent design review | **PENDING** |
+| Protocol epoch separation | **ACCEPTED FOR INDEPENDENT REVIEW** |
+| Checkpoint finality | **NOT PART OF THE ACCEPTED DESIGN** |
+| Legacy testnet import | **EXCLUDED** |
+| Independent design review | **AUTHORIZED / PENDING EXECUTION** |
 | Consensus implementation | **NO-GO** |
+| Merge to release Core | **NO-GO** |
+| Deployment | **NO-GO** |
 | Height-dependent VIS implementation | **NO-GO** |
 | Production Vision Exchange | **NO-GO** |
 

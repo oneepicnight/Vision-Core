@@ -1,13 +1,13 @@
 # Vision-Core v1.6 — Strict Height Consensus Specification
 
-- Status: proposed design; no runtime authorization
+- Status: accepted for independent adversarial design review; no runtime authorization
 - Date: 2026-08-15, America/New_York
 - Issue: `VIS-HEIGHT-01`
 - Source baseline: `1438110023a6a2c6b673b9fe6369b58ff63d5683`
 - Runtime source delta from `origin/main` `890c98a02c7147e166805fe52002d22d1fcd81f9`: none
 - Proposed activation: unconditional from the first non-genesis block in a new
   modern Vision-Core validator/network epoch
-- Consensus implementation: **NO-GO pending owner approval and independent review**
+- Consensus implementation: **NO-GO pending independent review and separate authorization**
 
 ## Executive result
 
@@ -308,15 +308,18 @@ Until then, native VIS lock/claim/refund and production Exchange remain
 
 | Gate | Required evidence |
 | --- | --- |
-| Rule approval | Accepted ADR with no unresolved validity ambiguity. |
+| Review authorization | ADR accepted for independent adversarial review. |
 | Version epoch | Owner-selected exact constants and handshake vectors. |
 | Database policy | Approved schema/preflight/reindex/backup design. |
 | Independent design review | No open critical/high findings. |
+| Post-review design approval | Owner explicitly approves the corrected design after review. |
+| Implementation authorization | Owner separately authorizes a named isolated Core implementation. |
 | Characterization regression | Tests fail on current broad validator for the expected reason. |
 | Isolated implementation | Consensus-only commits with no product/runtime feature mixing. |
 | Expanded validation | Exact vectors, release suite, VisionX, persistence, restart, reorg, snapshots, sync, and multi-node evidence. |
 | Release authorization | Separately approved candidate commit and immutable release process. |
 
+Owner acceptance authorizes independent adversarial review of this design only.
 No item in this document authorizes implementation.
 
 ## Source evidence map

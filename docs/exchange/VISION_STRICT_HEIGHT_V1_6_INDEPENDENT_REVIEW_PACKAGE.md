@@ -1,6 +1,6 @@
 # Vision-Core v1.6 — Independent Strict Height Review Package
 
-- Status: ready for independent design review; implementation remains prohibited
+- Status: owner-authorized for independent design review; implementation remains prohibited
 - Review object: ADR 0016 and its specification, adversarial matrix, and
   rollout/recovery plan
 - Required reviewer posture: challenge the proposal; do not assume current or
@@ -19,6 +19,17 @@ for every non-genesis block:
 The reviewer must determine whether the proposed rule, validation order,
 strict-from-genesis activation, reorg behavior, database handling, network
 isolation, and recovery boundary are complete and internally consistent.
+
+## Owner-authorized scope
+
+The owner has accepted ADR 0016 for independent adversarial review. The
+strict-height concept, incompatible protocol epoch separation, absence of
+checkpoint finality, and exclusion of legacy testnet import are the accepted
+review baseline.
+
+This authorization does not permit implementation, a release-Core merge,
+deployment, VIS timelocks, or production Exchange work. A reviewer disposition
+can approve or reject the design; it cannot authorize runtime changes.
 
 ## Review inputs
 
@@ -205,8 +216,11 @@ execute.
 
 | Workstream | Recommendation |
 | --- | --- |
-| Strict-height design | **GO TO INDEPENDENT REVIEW** |
+| Strict-height design | **ACCEPTED FOR INDEPENDENT REVIEW** |
+| Independent adversarial review | **AUTHORIZED / PENDING EXECUTION** |
 | Strict-height implementation | **NO-GO** |
+| Merge to release Core | **NO-GO** |
+| Deployment | **NO-GO** |
 | Database migration/reindex implementation | **NO-GO** |
 | Protocol epoch change | **NO-GO** |
 | Height-dependent VIS primitive | **NO-GO** |
