@@ -1,0 +1,11 @@
+{
+  "lineage": "preserved-old-vision-node-testnet",
+  "checked_non_genesis_blocks": 37014,
+  "first_height": 1,
+  "last_height": 37014,
+  "hash_mismatches": [],
+  "target_failures": [],
+  "v104_parameter_fingerprint": "v=1 dataset_mb=256 scratch_mb=32 mix_iters=65536 reads_per_iter=4 write_every=4 epoch_blocks=32",
+  "v104_network_id": "mainnet",
+  "elapsed_milliseconds": 1260404
+}

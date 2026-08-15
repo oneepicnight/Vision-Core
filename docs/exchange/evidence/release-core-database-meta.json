@@ -1,0 +1,8 @@
+﻿{
+  "label": "release-core-genesis-only",
+  "tip_height": "0",
+  "tip_hash": "d6469ec95f56b56be4921ef40b9795902c96f2ad26582ef8db8fac46f4a7aa13",
+  "canonical_height_keys": 1,
+  "stored_block_keys": 1,
+  "height_zero_hash": "d6469ec95f56b56be4921ef40b9795902c96f2ad26582ef8db8fac46f4a7aa13"
+}
