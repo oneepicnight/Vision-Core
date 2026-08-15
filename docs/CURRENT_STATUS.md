@@ -257,29 +257,32 @@ remains in the linked policy or ledger.
 | OD-11 | Define emergency chain and database incident-recovery authority and procedures. | [ENGINEERING_PLAYBOOK.md](ENGINEERING_PLAYBOOK.md) |
 | OD-12 | Approve the exact scope and compatibility classification of the planned Vision-Core v1.1.0 milestone. | [ROADMAP.md](ROADMAP.md) |
 
-## Current Consensus Design Review: Strict Height v1.6
+## Current Consensus Design Review: Strict Height v1.6-r2
 
-The repository owner accepted ADR 0016 only for independent adversarial design
-review. That review reproduced `[0,2]`, `[0,1,1]`, the greater-work
-reorganization to `[0,100,1]`, index-resolution panic, and debug
-extreme-height arithmetic panic. Its disposition was **REVISE AND RE-REVIEW**
-because three blocking HIGH findings remained: database migration safety,
-mechanical downgrade prevention, and executable partial-rollout/incident
-authority.
+The original review reproduced `[0,2]`, `[0,1,1]`, greater-work reorganization
+to `[0,100,1]`, index-resolution panic, and debug extreme-height arithmetic
+panic, then returned **REVISE AND RE-REVIEW** with three blocking HIGH findings.
 
-The v1.6-r1 documentation revision proposes concrete copy-before-open schema-2
-migration, a strict-only storage/package boundary, signed launch and incident
-directives, a terminal maximum height, and a mandatory signed network/database
-census. It is **PROPOSED FOR INDEPENDENT RE-REVIEW**, not accepted for
-implementation. The census is unexecuted and post-review owner acceptance is
-pending.
+R1 closed database migration and mechanical downgrade at design level. Its
+independent re-review reran the original model at 15/15 and an extended model
+at 30 pass/1 fail. The remaining failure was substantive: the exhaustive graph
+allowed halt/recovery only from `ACTIVE`, contradicting the mandatory
+partial-launch halt rehearsal. R1 therefore also received **REVISE AND
+RE-REVIEW**.
 
-Core implementation, release-Core merge, deployment, VIS timelocks, and Vision
-Exchange production remain **NO-GO**. No prior acceptance survives the failed
-review as implementation authority.
+V1.6-r2 adds legal, origin-bound halt, evidence, abort, correction, return, and
+resume paths from `STAGED`, `PARTIAL_LAUNCH`, and `ACTIVE`. It also resolves the
+pre-open/post-open database-check ordering and the directive-channel threshold,
+and prescribes raw Git/export hashing to avoid checkout-EOL ambiguity. R2 is
+**PROPOSED FOR INDEPENDENT RE-REVIEW**. The signed census remains unexecuted and
+not waived.
+
+Core implementation, migration, release-Core merge, deployment, VIS timelocks,
+and Vision Exchange production remain **NO-GO**. No prior acceptance survives
+either failed review as implementation authority.
 
 See [ADR 0016](DECISIONS/0016_strict_parent_relative_height.md) and the
-[independent re-review package](exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_PACKAGE.md).
+[r2 independent re-review package](exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R2.md).
 
 ## Current Work: Distributed-Network Validation
 

@@ -1,8 +1,8 @@
-# Vision Exchange / Vision-Core Strict Height v1.6-r1 Design Track
+# Vision Exchange / Vision-Core Strict Height v1.6-r2 Design Track
 
-- Status: prior strict-height review failed; corrected r1 awaits independent re-review
-- Date: 2026-08-14, America/New_York
-- Strict-height revision branch: `design/vision-core-strict-height-v1-6-r1`
+- Status: r1 re-review failed; corrected r2 awaits independent re-review
+- Date: 2026-08-15, America/New_York
+- Strict-height revision branch: `design/vision-core-strict-height-v1-6-r2`
 - Baseline: Vision-Core `origin/main` at
   `890c98a02c7147e166805fe52002d22d1fcd81f9`
 - Vision Exchange concept: **GO**
@@ -63,12 +63,16 @@ The proposed first proof pair is VIS/BTC.
 - [Strict-height adversarial matrix v1.6](VISION_STRICT_HEIGHT_V1_6_ADVERSARIAL_TEST_MATRIX.md)
 - [Strict-height rollout and recovery plan v1.6](VISION_STRICT_HEIGHT_V1_6_ROLLOUT_RECOVERY_PLAN.md)
 - [Strict-height database migration protocol v1.6-r1](VISION_STRICT_HEIGHT_V1_6_DATABASE_MIGRATION_PROTOCOL_R1.md)
-- [Strict-height downgrade prevention v1.6-r1](VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R1.md)
-- [Strict-height incident response runbook v1.6-r1](VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R1.md)
+- [Strict-height downgrade prevention v1.6-r2](VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R2.md)
+- [Strict-height incident response runbook v1.6-r2](VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R2.md)
 - [Strict-height network/database census v1.6-r1](VISION_STRICT_HEIGHT_V1_6_NETWORK_CENSUS_ATTESTATION_R1.md)
 - [Strict-height review response v1.6-r1](VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R1.md)
-- [Strict-height independent re-review package v1.6-r1](VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_PACKAGE.md)
-- [Prior independent review report](review/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_REPORT.md)
+- [Strict-height review response v1.6-r2](VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R2.md)
+- [Strict-height independent re-review package v1.6-r2](VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R2.md)
+- [Initial independent review report](review/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_REPORT.md)
+- [R1 independent re-review report](review/VISION_STRICT_HEIGHT_V1_6_R1_INDEPENDENT_REREVIEW_REPORT.md)
+- [R2 owner design-model evidence](review/VISION_STRICT_HEIGHT_V1_6_R2_OWNER_MODEL_EVIDENCE.md)
+- [R2 owner design model](review/strict_height_r2_design_conformance_model.ps1)
 - [Proposed engineering decision record](../DECISIONS/0011_vision_exchange_v1_implementation_gate.md)
 - [Proposed reserved-buyer research decision](../DECISIONS/0012_bitcoin_reserved_htlc_research_profile.md)
 - [Proposed native VIS primitive decision](../DECISIONS/0013_native_vis_swap_primitive_specification.md)
@@ -76,7 +80,7 @@ The proposed first proof pair is VIS/BTC.
 - [Proposed height compatibility and activation decision](../DECISIONS/0015_vision_height_compatibility_activation.md)
 - [Revised strict parent-relative height design decision](../DECISIONS/0016_strict_parent_relative_height.md)
 
-## v1.6-r1 strict-height re-review baseline
+## v1.6-r2 strict-height re-review baseline
 
 v1.5 resolved the apparent historical-lineage conflict. The preserved
 37,015-block database is an obsolete pre-rebuild Vision Node testnet, while the
@@ -95,13 +99,15 @@ is repeated defensively during reorg and database preflight.
 Because the proposal applies from the first child of modern Core genesis, it
 does not trust a candidate number for activation and does not add checkpoint
 finality. The first independent review reproduced the defect and returned
-**REVISE AND RE-REVIEW** with three blocking HIGH findings. The corrected r1
-design now specifies copy-before-open schema-2 migration, mechanical downgrade
-isolation, signed partial-rollout and incident authority, terminal height, and
-a mandatory signed network/database census. It has not yet passed independent
-re-review or received post-review owner acceptance. Consensus code, database
-migration, protocol changes, height-dependent assets, and production Exchange
-remain **NO-GO**.
+**REVISE AND RE-REVIEW** with three blocking HIGH findings. The r1 correction
+closed migration and mechanical downgrade at design level, but its re-review
+found one remaining HIGH: the exhaustive incident graph lacked legal halt and
+recovery from `STAGED` and `PARTIAL_LAUNCH`. R2 adds those origin-bound paths,
+clarifies one-channel safety versus two-channel enable authority, and separates
+pre-open filesystem checks from post-open schema/key checks. The signed census
+remains unexecuted. R2 has not passed independent re-review or received owner
+acceptance. Consensus code, migration, protocol changes, height-dependent
+assets, and production Exchange remain **NO-GO**.
 
 ## v1.4 compatibility and activation result
 

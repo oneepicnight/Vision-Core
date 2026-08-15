@@ -1,6 +1,6 @@
-# Vision-Core v1.6-r1 — Strict Height Rollout and Recovery Plan
+# Vision-Core v1.6-r2 — Strict Height Rollout and Recovery Plan
 
-- Status: corrected operations design; independent re-review pending
+- Status: second corrected operations design; independent re-review pending
 - Runtime implementation: **NO-GO**
 - Deployment: **NO-GO**
 - Target identity: protocol `5`, consensus diagnostic version `4`, ruleset
@@ -11,8 +11,8 @@
 This plan is governed by three normative documents:
 
 1. [database migration protocol r1](VISION_STRICT_HEIGHT_V1_6_DATABASE_MIGRATION_PROTOCOL_R1.md);
-2. [mechanical downgrade prevention r1](VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R1.md); and
-3. [incident response runbook r1](VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R1.md).
+2. [mechanical downgrade prevention r2](VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R2.md); and
+3. [incident response runbook r2](VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R2.md).
 
 If this summary conflicts with a normative document, the safer fail-closed
 requirement controls and the conflict is a blocking review finding.
@@ -34,7 +34,7 @@ the synthetic Constellation testnet may be silently promoted or imported.
 
 Before implementation authorization:
 
-- corrected r1 receives independent review with no open Critical or High;
+- corrected r2 receives independent review with no open Critical or High;
 - the reviewer uses the exact disposition vocabulary in the re-review package;
 - the repository owner records a new post-review disposition;
 - the signed census is complete, with every known operator and database
@@ -44,8 +44,9 @@ Before implementation authorization:
 - Core release, deployment, VIS timelocks, and Exchange production remain
   separately prohibited.
 
-The previous acceptance applied only to the design sent for review. The review
-failed. It cannot be treated as implementation authorization for r1.
+Both prior acceptances applied only to designs sent for review. The r1
+re-review also returned **REVISE AND RE-REVIEW**. Neither acceptance can be
+treated as implementation authorization for r2.
 
 ## Phase 1 — future implementation candidate
 
@@ -122,16 +123,18 @@ mandatory node to attest the exact manifest; a majority is insufficient.
 
 Exercise normal convergence, valid reorg, malformed higher-work rejection,
 partition/rejoin, process and persistence restart, interrupted migration,
-downgrade residue, snapshot/index failure, liar advertisements, local halt,
-signed global halt, evidence freeze, lost-node restore, corrected-candidate
-qualification, unanimous resume, and all `INC-*` vectors.
+downgrade residue, snapshot/index failure, liar advertisements, and all
+`INC-*` vectors. The rehearsal must include local and signed halt from both
+`STAGED` and `PARTIAL_LAUNCH`, evidence freeze, terminal pre-active abort,
+corrected-candidate return to `STAGED`, repeated partial launch, activation,
+active recovery, and unanimous resume.
 
 ## Phase 6 — frozen release qualification
 
 Freeze full commit, tree, binaries, toolchain, dependencies, configuration,
 identities, migration reports, database roots, launch manifest, and operator
 keys. Run all consensus/protocol/persistence/release gates in `TESTING_POLICY.md`,
-the full r1 adversarial matrix, and an independent model.
+the full r2 adversarial matrix, and an independent model.
 
 Repeat the signed network/database census. Any missing operator, database,
 unknown lineage, artifact mismatch, open Critical/High, or incomplete rehearsal
@@ -144,7 +147,14 @@ Launch uses the signed manifest and incident state machine:
 
 ```text
 DESIGN -> STAGED -> PARTIAL_LAUNCH -> ACTIVE
+STAGED | PARTIAL_LAUNCH | ACTIVE -> HALT_DECLARED -> EVIDENCE_FROZEN
 ```
+
+Pre-active evidence may proceed to terminal `LAUNCH_ABORTED` or through a
+corrected candidate and `REQUALIFYING` back to `STAGED`. Active evidence may
+proceed through requalification and `RESUME_AUTHORIZED` back to `ACTIVE`.
+Origin is bound at halt; target is owner-countersigned and bound only after
+evidence freeze. Both then remain bound to the same signed directive chain.
 
 No production service is available until all mandatory nodes are present and
 identical. A cohort change requires an owner-signed manifest amendment; an
@@ -156,11 +166,13 @@ Vision Exchange value movement remain **NO-GO**.
 
 ## Halt and recovery
 
-Each operator may halt locally on an objective trigger without waiting for the
-Incident Commander. The Incident Commander coordinates a signed global
-directive. Directives are canonical JSON, domain-separated, signed, sequenced,
-expiring, chained to the prior directive hash, and delivered over both
-configured channels.
+Each operator may halt locally from `STAGED`, `PARTIAL_LAUNCH`, or `ACTIVE`
+without waiting for the Incident Commander. The Incident Commander coordinates
+a signed global directive. Directives are canonical JSON, domain-separated,
+signed, sequenced, expiring, and chained to the prior directive hash. One
+configured authenticated channel is sufficient for halt/evidence-freeze; an
+identical hash over both configured channels is mandatory for activation,
+recovery direction, cohort amendment, return, or resume.
 
 Triggers include validator disagreement, old-protocol block exchange,
 malformed persistence/work eligibility, restart mismatch, identity or binary
@@ -168,21 +180,31 @@ mismatch, downgrade residue, newly discovered production history, and key
 compromise. Operators follow the exact stop/evidence sequence in the incident
 runbook and preserve two independently hashed offline copies.
 
-Recovery state is:
+Recovery states are:
 
 ```text
+STAGED | PARTIAL_LAUNCH
+  -> HALT_DECLARED -> EVIDENCE_FROZEN
+  -> LAUNCH_ABORTED
+
+STAGED | PARTIAL_LAUNCH
+  -> HALT_DECLARED -> EVIDENCE_FROZEN -> RECOVERY_CANDIDATE
+  -> REQUALIFYING -> STAGED -> PARTIAL_LAUNCH -> ACTIVE
+
 ACTIVE -> HALT_DECLARED -> EVIDENCE_FROZEN -> RECOVERY_CANDIDATE
        -> REQUALIFYING -> RESUME_AUTHORIZED -> ACTIVE
 ```
 
-Resume requires corrected frozen artifacts, all invalidated gates, the complete
-four-node rehearsal, unanimous mandatory-operator acknowledgement, and a valid
-owner/Incident Commander resume directive. No recovery path leads to protocol
-4. A reset or new genesis is a separate signed governance decision.
+A pre-active return requires corrected frozen artifacts, all invalidated gates,
+the complete pre-active incident rehearsal, unanimous mandatory-operator
+acknowledgement, and a two-channel-confirmed `RETURN_TO_STAGED`. Active resume
+requires the complete four-node rehearsal and two-channel-confirmed
+`RESUME_AUTHORIZED`. No recovery path leads to protocol 4. A reset or new
+genesis is a separate signed governance decision.
 
 ## Remaining gates, not design gaps
 
-- independent r1 re-review;
+- independent r2 re-review;
 - signed owner/operator census completion;
 - post-review owner acceptance;
 - any implementation authorization;

@@ -1,6 +1,6 @@
 # Vision-Core v1.6 — Strict Height Adversarial Test Matrix
 
-- Status: corrected r1 test design; independent re-review pending
+- Status: corrected r2 test design; independent re-review pending
 - Runtime tests added: none
 - Public-network traffic: none
 - Acceptance target: every origin, fork, persistence, and recovery path reaches
@@ -165,6 +165,9 @@ synthetic fixtures only. No production database may be a test target.
 | `DOWN-007` | Protocol-4 and protocol-5 peers connect in both directions | Both reject before block exchange. |
 | `DOWN-008` | Strict blocks arrive out of band | Unified strict validator applies; handshake is irrelevant. |
 | `DOWN-009` | Recover from sibling/nested downgrade residue | New clean root reproduces prior tip/state; contaminated root remains evidence. |
+| `DOWN-010` | Phase-1 filesystem/control scan | Detect paths, links, control tamper, and `chain.db` without opening sled; do not claim internal-key inspection. |
+| `DOWN-011` | Phase-2 quarantine open | Preserve sealed pre-open copy; record sled recovery writes; validate schema/key allowlist before chain loading, application writes, or services. |
+| `DOWN-012` | Phase-2 internal mismatch | Close, remain unready, preserve before/after evidence, and enter incident handling. |
 
 ## J. Mining and boundary arithmetic
 
@@ -193,7 +196,7 @@ synthetic fixtures only. No production database may be a test target.
 | --- | --- | --- |
 | `INC-001` | One mandatory operator absent during partial launch | Mining, relay, transaction admission, and production readiness remain disabled. |
 | `INC-002` | Operator observes a halt trigger before a signed directive | Operator can halt locally and preserve evidence without waiting. |
-| `INC-003` | Signed halt directive delivered through either configured channel | Every operator verifies authority, sequence, expiry, prior hash, and manifest identity. |
+| `INC-003` | Signed halt/evidence-freeze directive delivered through either configured channel | Execute safety action after authority, sequence, expiry, prior hash, and manifest verification; later channel copy must match. |
 | `INC-004` | Replay, expired, out-of-order, or wrong-key directive | Reject and retain as evidence; do not resume. |
 | `INC-005` | Halt during mining/sync/reorg/migration | Exact stop sequence produces no further mutation after exclusive store close. |
 | `INC-006` | Evidence freeze | Two independently hashed offline copies and signed manifests exist before recovery. |
@@ -203,6 +206,15 @@ synthetic fixtures only. No production database may be a test target.
 | `INC-010` | Resume directive has less than required unanimous operator acknowledgement | Resume prohibited. |
 | `INC-011` | Corrected release candidate | Full qualification, four-node rehearsal, and signed owner resume authorization required. |
 | `INC-012` | Reset/new genesis proposed | Separate signed governance decision; never disguised as rollback or database repair. |
+| `INC-013` | Halt trigger while `STAGED` | `STAGED -> HALT_DECLARED -> EVIDENCE_FROZEN` is legal. |
+| `INC-014` | Halt trigger while `PARTIAL_LAUNCH` | `PARTIAL_LAUNCH -> HALT_DECLARED -> EVIDENCE_FROZEN` is legal. |
+| `INC-015` | Clean pre-active abort after evidence freeze | `LAUNCH_ABORTED` is terminal; a retry requires new launch ID/manifest/directive chain. |
+| `INC-016` | Corrected pre-active recovery | `RECOVERY_CANDIDATE -> REQUALIFYING -> STAGED`; readiness resets and partial launch repeats. |
+| `INC-017` | Origin/target cross-over | Pre-active origin cannot use `RESUME_AUTHORIZED`; active origin cannot return to `STAGED`. |
+| `INC-018` | Directive sequence through pre-active recovery | Same launch ID, monotonically increasing sequence, and prior-hash chain continue through return to `STAGED`. |
+| `INC-019` | Enable/recovery directive arrives on only one channel | Reject/hold while halted; identical hash over both channels is mandatory. |
+| `INC-020` | Conflicting directive hashes across channels | Reject both enable paths, remain halted, and trigger key/channel investigation. |
+| `INC-021` | Post-evidence direction lacks owner countersignature | Reject recovery/abort direction and remain evidence-frozen. |
 
 ## M. Independent differential validation
 

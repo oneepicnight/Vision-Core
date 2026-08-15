@@ -1,6 +1,6 @@
 # Vision-Core v1.6 — Strict Height Consensus Specification
 
-- Status: v1.6-r1 corrected design pending independent re-review; no runtime authorization
+- Status: v1.6-r2 second correction pending independent re-review; no runtime authorization
 - Date: 2026-08-15, America/New_York
 - Issue: `VIS-HEIGHT-01`
 - Source baseline: `1438110023a6a2c6b673b9fe6369b58ff63d5683`
@@ -316,7 +316,7 @@ compatibility mode.
   never rejoining the broad-rule epoch.
 
 Mechanical prevention is defined in
-[Downgrade Prevention r1](VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R1.md):
+[Downgrade Prevention r2](VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R2.md):
 strict Core uses `VISION_STRICT_DATA_DIR`, a signed active pointer, and
 `store-v2.sled`; it never consumes the legacy `VISION_DATA_DIR/chain.db`
 layout. Legacy launches against supported strict roots cannot address the
@@ -324,7 +324,7 @@ active strict store, and strict startup rejects sibling/nested legacy residue.
 
 Partial-launch, halt, evidence, correction, and resume authority is defined in
 the signed state machine in
-[Incident Response Runbook r1](VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R1.md).
+[Incident Response Runbook r2](VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R2.md).
 
 ## Exchange consequences
 
@@ -345,8 +345,8 @@ Until then, native VIS lock/claim/refund and production Exchange remain
 
 | Gate | Required evidence |
 | --- | --- |
-| Prior review | `REVISE AND RE-REVIEW`; three HIGH findings accepted. |
-| Corrected design | r1 independently re-reviewed with no open critical/high findings. |
+| Prior reviews | v1.6 and r1 both returned `REVISE AND RE-REVIEW`; r1 left one HIGH. |
+| Corrected design | r2 independently re-reviewed with no open Critical/High findings. |
 | Version epoch | Protocol 5/consensus 4/ruleset mapping approved after re-review. |
 | Database policy | Schema-2 migration, downgrade, backup, and interruption design approved. |
 | Incident policy | Signed authority/state machine and closed-topology rehearsal approved. |
@@ -357,9 +357,10 @@ Until then, native VIS lock/claim/refund and production Exchange remain
 | Expanded validation | Exact vectors, release suite, VisionX, persistence, restart, reorg, snapshots, sync, and multi-node evidence. |
 | Release authorization | Separately approved candidate commit and immutable release process. |
 
-The prior owner acceptance authorized review only; that review failed. The r1
-revision requires independent re-review and a later owner disposition.
-No item in this document authorizes implementation.
+Prior owner acceptances authorized review only; both reviews failed. The r2
+revision requires independent re-review, completion of the unwaived census,
+and a later owner disposition. No item in this document authorizes
+implementation.
 
 ## Source evidence map
 

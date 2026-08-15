@@ -3,7 +3,7 @@
 - Status: Proposed
 - Prior owner disposition: accepted for independent review at `ddb5c8e`
 - Independent review result: **REVISE AND RE-REVIEW**
-- Revision: v1.6-r1 proposed for independent re-review
+- Revision: v1.6-r2 proposed for independent re-review
 - Runtime/implementation authority: none
 - Scope: modern Vision-Core consensus design
 - Supersedes: proposed ADR 0015 for modern Vision-Core activation design
@@ -66,11 +66,13 @@ design
 
 This disposition advances only from design to attack-design.
 
-The independent attack reproduced the defect and returned **REVISE AND
-RE-REVIEW** with three blocking HIGH findings: database migration safety,
-mechanical downgrade prevention, and executable incident recovery. The r1
-revision does not retain Accepted status. It must pass independent re-review
-and then receive a new owner disposition.
+The first independent attack reproduced the defect and returned **REVISE AND
+RE-REVIEW** with three blocking HIGH findings. The r1 correction closed
+migration and mechanical downgrade at design level, but its independent
+re-review returned **REVISE AND RE-REVIEW** because the exhaustive incident
+graph omitted halt/recovery from `STAGED` and `PARTIAL_LAUNCH`. The r2 revision
+retains no Accepted status. It must pass independent re-review, the external
+census must pass, and the owner must then record a new disposition.
 
 ## Retained rule baseline
 
@@ -155,7 +157,7 @@ legacy import is excluded from this release.
 
 The exact copy-before-open, schema-2, signed-report, quarantine, staged-build,
 atomic activation, downgrade-isolation, and interruption behavior is normative
-in the linked r1 database and downgrade documents.
+in the linked r1 database protocol and r2 downgrade document.
 
 ## Reorganization behavior
 
@@ -219,13 +221,14 @@ weight.
 | Gate | Status |
 | --- | --- |
 | Prior design review at `ddb5c8e` | **FAIL — REVISE AND RE-REVIEW** |
-| v1.6-r1 corrected design | **PROPOSED FOR INDEPENDENT RE-REVIEW** |
+| v1.6-r1 corrected design | **FAIL — REVISE AND RE-REVIEW** |
+| v1.6-r2 corrected design | **PROPOSED FOR INDEPENDENT RE-REVIEW** |
 | Exact parent-relative rule | **RETAINED; CONCEPT VALIDATED BY REVIEW** |
 | Modern lineage compatibility | **GO, conditional on no production post-genesis history** |
 | Protocol epoch separation | **PROTOCOL 5 PROPOSED FOR RE-REVIEW** |
 | Checkpoint finality | **NOT PART OF THE CORRECTED DESIGN** |
 | Legacy testnet import | **EXCLUDED** |
-| Independent re-review | **PENDING** |
+| Independent r2 re-review | **PENDING** |
 | Post-review owner acceptance | **PENDING** |
 | Consensus implementation | **NO-GO** |
 | Merge to release Core | **NO-GO** |
@@ -240,11 +243,14 @@ weight.
 - [v1.6 strict-height specification](../exchange/VISION_STRICT_HEIGHT_CONSENSUS_V1_6.md)
 - [v1.6 adversarial matrix](../exchange/VISION_STRICT_HEIGHT_V1_6_ADVERSARIAL_TEST_MATRIX.md)
 - [v1.6 rollout and recovery plan](../exchange/VISION_STRICT_HEIGHT_V1_6_ROLLOUT_RECOVERY_PLAN.md)
-- [v1.6 independent review package](../exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_PACKAGE.md)
+- [v1.6-r2 independent re-review package](../exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R2.md)
 - [v1.6-r1 review response](../exchange/VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R1.md)
 - [v1.6-r1 database migration protocol](../exchange/VISION_STRICT_HEIGHT_V1_6_DATABASE_MIGRATION_PROTOCOL_R1.md)
-- [v1.6-r1 downgrade prevention](../exchange/VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R1.md)
-- [v1.6-r1 incident runbook](../exchange/VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R1.md)
+- [v1.6-r2 downgrade prevention](../exchange/VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R2.md)
+- [v1.6-r2 incident runbook](../exchange/VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R2.md)
+- [v1.6-r2 review response](../exchange/VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R2.md)
 - [v1.6-r1 network/database census attestation](../exchange/VISION_STRICT_HEIGHT_V1_6_NETWORK_CENSUS_ATTESTATION_R1.md)
-- [independent review report](../exchange/review/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_REPORT.md)
+- [initial independent review report](../exchange/review/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_REPORT.md)
+- [r1 independent re-review report](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R1_INDEPENDENT_REREVIEW_REPORT.md)
+- [r2 owner model evidence](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R2_OWNER_MODEL_EVIDENCE.md)
 - [Consensus Boundaries](../CONSENSUS_BOUNDARIES.md)
