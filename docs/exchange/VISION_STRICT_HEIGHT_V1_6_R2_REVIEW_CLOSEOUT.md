@@ -66,7 +66,7 @@ normative design reviewed as a new exact object.
 | Workstream | Status |
 | --- | --- |
 | R2 independent adversarial re-review | **PASS — APPROVE DESIGN FOR POST-REVIEW OWNER ACCEPTANCE** |
-| Signed network/database census | **PENDING; NOT WAIVED** |
+| Signed network/database census | **LOCAL DISCOVERY COMPLETE; EXTERNAL SCOPE AND SIGNATURES PENDING; NOT WAIVED** |
 | Post-review owner acceptance | **PENDING / BLOCKED BY CENSUS** |
 | Startup evidence-copy contract and LOW corrections | **OPEN BEFORE IMPLEMENTATION AUTHORIZATION** |
 | Core implementation and database migration | **NO-GO** |

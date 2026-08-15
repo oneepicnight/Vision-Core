@@ -277,7 +277,12 @@ and prescribes raw Git/export hashing to avoid checkout-EOL ambiguity. The
 independent r2 re-review approved the exact design at `06445a8` for post-review
 owner acceptance with 64/64 independent model vectors passing and no open
 Critical or High finding. This is not owner acceptance. The signed census
-remains unexecuted and not waived, so post-review owner acceptance is
+has begun with a read-only local inventory: 4,110 Core-style database
+directories, 45 legacy database files, and 248 binaries were enumerated and
+hashed without opening a database; no strict store or active node listener was
+found. The authoritative operator roster, external/offline locations, unknown
+item resolution, and every required signature remain pending and not waived,
+so post-review owner acceptance is
 **PENDING / BLOCKED BY CENSUS**.
 
 One MEDIUM startup evidence-copy destination/lifecycle contract and three LOW
@@ -292,6 +297,8 @@ review is design evidence, not implementation authority.
 
 See [ADR 0016](DECISIONS/0016_strict_parent_relative_height.md) and the
 [r2 independent review closeout](exchange/VISION_STRICT_HEIGHT_V1_6_R2_REVIEW_CLOSEOUT.md).
+The partial census evidence and remaining external inputs are recorded in the
+[census execution status](exchange/VISION_STRICT_HEIGHT_V1_6_CENSUS_EXECUTION_STATUS.md).
 
 ## Current Work: Distributed-Network Validation
 

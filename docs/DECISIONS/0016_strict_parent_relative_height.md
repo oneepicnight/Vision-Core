@@ -248,7 +248,7 @@ weight.
 | Checkpoint finality | **NOT PART OF THE CORRECTED DESIGN** |
 | Legacy testnet import | **EXCLUDED** |
 | Independent r2 re-review | **PASS — APPROVE DESIGN FOR POST-REVIEW OWNER ACCEPTANCE** |
-| Signed network/database census | **PENDING; NOT WAIVED** |
+| Signed network/database census | **LOCAL DISCOVERY COMPLETE; EXTERNAL SCOPE AND SIGNATURES PENDING; NOT WAIVED** |
 | Post-review owner acceptance | **PENDING / BLOCKED BY CENSUS** |
 | Remaining MEDIUM/LOW corrections | **REQUIRED BEFORE IMPLEMENTATION AUTHORIZATION** |
 | Consensus implementation | **NO-GO** |
@@ -276,5 +276,6 @@ weight.
 - [r2 independent re-review report](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R2_INDEPENDENT_REREVIEW_REPORT.md)
 - [r2 independent findings](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R2_REREVIEW_FINDINGS.md)
 - [r2 independent review closeout](../exchange/VISION_STRICT_HEIGHT_V1_6_R2_REVIEW_CLOSEOUT.md)
+- [census execution status](../exchange/VISION_STRICT_HEIGHT_V1_6_CENSUS_EXECUTION_STATUS.md)
 - [r2 owner model evidence](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R2_OWNER_MODEL_EVIDENCE.md)
 - [Consensus Boundaries](../CONSENSUS_BOUNDARIES.md)

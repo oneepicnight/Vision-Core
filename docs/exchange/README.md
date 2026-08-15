@@ -72,6 +72,8 @@ The proposed first proof pair is VIS/BTC.
 - [Strict-height review response v1.6-r2](VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R2.md)
 - [Strict-height independent re-review package v1.6-r2](VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R2.md)
 - [Strict-height independent review closeout v1.6-r2](VISION_STRICT_HEIGHT_V1_6_R2_REVIEW_CLOSEOUT.md)
+- [Strict-height census execution status](VISION_STRICT_HEIGHT_V1_6_CENSUS_EXECUTION_STATUS.md)
+- [Strict-height census owner/operator worksheet](VISION_STRICT_HEIGHT_V1_6_CENSUS_OWNER_WORKSHEET.md)
 - [Initial independent review report](review/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_REPORT.md)
 - [R1 independent re-review report](review/VISION_STRICT_HEIGHT_V1_6_R1_INDEPENDENT_REREVIEW_REPORT.md)
 - [R2 owner design-model evidence](review/VISION_STRICT_HEIGHT_V1_6_R2_OWNER_MODEL_EVIDENCE.md)
