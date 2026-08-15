@@ -273,16 +273,25 @@ RE-REVIEW**.
 V1.6-r2 adds legal, origin-bound halt, evidence, abort, correction, return, and
 resume paths from `STAGED`, `PARTIAL_LAUNCH`, and `ACTIVE`. It also resolves the
 pre-open/post-open database-check ordering and the directive-channel threshold,
-and prescribes raw Git/export hashing to avoid checkout-EOL ambiguity. R2 is
-**PROPOSED FOR INDEPENDENT RE-REVIEW**. The signed census remains unexecuted and
-not waived.
+and prescribes raw Git/export hashing to avoid checkout-EOL ambiguity. The
+independent r2 re-review approved the exact design at `06445a8` for post-review
+owner acceptance with 64/64 independent model vectors passing and no open
+Critical or High finding. This is not owner acceptance. The signed census
+remains unexecuted and not waived, so post-review owner acceptance is
+**PENDING / BLOCKED BY CENSUS**.
+
+One MEDIUM startup evidence-copy destination/lifecycle contract and three LOW
+documentation/evidence corrections remain open before implementation
+authorization. They do not reopen the independent design approval, but they
+are not waived and any normative correction must be reviewed as a new exact
+object.
 
 Core implementation, migration, release-Core merge, deployment, VIS timelocks,
-and Vision Exchange production remain **NO-GO**. No prior acceptance survives
-either failed review as implementation authority.
+and Vision Exchange production remain **NO-GO**. The passing independent r2
+review is design evidence, not implementation authority.
 
 See [ADR 0016](DECISIONS/0016_strict_parent_relative_height.md) and the
-[r2 independent re-review package](exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R2.md).
+[r2 independent review closeout](exchange/VISION_STRICT_HEIGHT_V1_6_R2_REVIEW_CLOSEOUT.md).
 
 ## Current Work: Distributed-Network Validation
 

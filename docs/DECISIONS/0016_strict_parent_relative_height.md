@@ -1,9 +1,11 @@
 # 0016: Strict Parent-Relative Block Height
 
-- Status: Proposed
+- Status: Proposed — independently approved for post-review owner acceptance;
+  owner disposition pending
 - Prior owner disposition: accepted for independent review at `ddb5c8e`
-- Independent review result: **REVISE AND RE-REVIEW**
-- Revision: v1.6-r2 proposed for independent re-review
+- Independent review result: r2 **APPROVE DESIGN FOR POST-REVIEW OWNER
+  ACCEPTANCE**; earlier reviews failed
+- Revision: v1.6-r2 independently reviewed at `06445a8`
 - Runtime/implementation authority: none
 - Scope: modern Vision-Core consensus design
 - Supersedes: proposed ADR 0015 for modern Vision-Core activation design
@@ -71,8 +73,23 @@ RE-REVIEW** with three blocking HIGH findings. The r1 correction closed
 migration and mechanical downgrade at design level, but its independent
 re-review returned **REVISE AND RE-REVIEW** because the exhaustive incident
 graph omitted halt/recovery from `STAGED` and `PARTIAL_LAUNCH`. The r2 revision
-retains no Accepted status. It must pass independent re-review, the external
-census must pass, and the owner must then record a new disposition.
+received independent approval for post-review owner acceptance at the exact
+commit and tree recorded below. The external census must still pass before the
+owner may record a new disposition. Independent approval is not owner
+acceptance and does not grant implementation authority.
+
+| Independent r2 review object | Value |
+| --- | --- |
+| Commit | `06445a841f8273e48c7921f8a7ba0f146c6c80b4` |
+| Tree | `21bf475c5e02de3fe147f5f6f228c4e8d784fb01` |
+| Disposition | **APPROVE DESIGN FOR POST-REVIEW OWNER ACCEPTANCE** |
+| Critical/High open | 0 |
+| Independent model | 64 pass, 0 fail |
+| Census | **PENDING; NOT WAIVED** |
+
+The review also leaves `SH16-R2-013` MEDIUM and `SH16-R2-014` through
+`SH16-R2-016` LOW open for correction before implementation authorization.
+Any normative correction creates a new exact review object.
 
 ## Retained rule baseline
 
@@ -201,7 +218,9 @@ weight.
 
 ## Decisions and evidence still required before implementation
 
-1. Complete independent adversarial re-review and resolve every blocking finding.
+1. Preserve the passing independent r2 review and resolve its remaining
+   pre-implementation MEDIUM and LOW findings without rewriting reviewed
+   evidence.
 2. Accept or revise the proposed protocol `5`, consensus version `4`, ruleset,
    schema, and maximum-height identities.
 3. Complete the signed network/database census before post-review owner
@@ -222,14 +241,16 @@ weight.
 | --- | --- |
 | Prior design review at `ddb5c8e` | **FAIL — REVISE AND RE-REVIEW** |
 | v1.6-r1 corrected design | **FAIL — REVISE AND RE-REVIEW** |
-| v1.6-r2 corrected design | **PROPOSED FOR INDEPENDENT RE-REVIEW** |
+| v1.6-r2 corrected design | **INDEPENDENTLY APPROVED FOR POST-REVIEW OWNER ACCEPTANCE** |
 | Exact parent-relative rule | **RETAINED; CONCEPT VALIDATED BY REVIEW** |
 | Modern lineage compatibility | **GO, conditional on no production post-genesis history** |
-| Protocol epoch separation | **PROTOCOL 5 PROPOSED FOR RE-REVIEW** |
+| Protocol epoch separation | **PROTOCOL 5 PASSED DESIGN RE-REVIEW; OWNER ACCEPTANCE PENDING** |
 | Checkpoint finality | **NOT PART OF THE CORRECTED DESIGN** |
 | Legacy testnet import | **EXCLUDED** |
-| Independent r2 re-review | **PENDING** |
-| Post-review owner acceptance | **PENDING** |
+| Independent r2 re-review | **PASS — APPROVE DESIGN FOR POST-REVIEW OWNER ACCEPTANCE** |
+| Signed network/database census | **PENDING; NOT WAIVED** |
+| Post-review owner acceptance | **PENDING / BLOCKED BY CENSUS** |
+| Remaining MEDIUM/LOW corrections | **REQUIRED BEFORE IMPLEMENTATION AUTHORIZATION** |
 | Consensus implementation | **NO-GO** |
 | Merge to release Core | **NO-GO** |
 | Deployment | **NO-GO** |
@@ -252,5 +273,8 @@ weight.
 - [v1.6-r1 network/database census attestation](../exchange/VISION_STRICT_HEIGHT_V1_6_NETWORK_CENSUS_ATTESTATION_R1.md)
 - [initial independent review report](../exchange/review/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_REPORT.md)
 - [r1 independent re-review report](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R1_INDEPENDENT_REREVIEW_REPORT.md)
+- [r2 independent re-review report](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R2_INDEPENDENT_REREVIEW_REPORT.md)
+- [r2 independent findings](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R2_REREVIEW_FINDINGS.md)
+- [r2 independent review closeout](../exchange/VISION_STRICT_HEIGHT_V1_6_R2_REVIEW_CLOSEOUT.md)
 - [r2 owner model evidence](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R2_OWNER_MODEL_EVIDENCE.md)
 - [Consensus Boundaries](../CONSENSUS_BOUNDARIES.md)

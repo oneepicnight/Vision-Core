@@ -1,6 +1,7 @@
 # Vision Exchange / Vision-Core Strict Height v1.6-r2 Design Track
 
-- Status: r1 re-review failed; corrected r2 awaits independent re-review
+- Status: r2 independently approved for post-review owner acceptance; signed
+  census pending and not waived
 - Date: 2026-08-15, America/New_York
 - Strict-height revision branch: `design/vision-core-strict-height-v1-6-r2`
 - Baseline: Vision-Core `origin/main` at
@@ -18,7 +19,8 @@
 - Height-dependent VIS implementation: **NO-GO**
 - Authoritative lineage investigation: **RESOLVED — separate obsolete testnets**
 - Strict parent-relative height design: **REVISED AFTER BLOCKING REVIEW**
-- Independent adversarial re-review: **PENDING**
+- Independent adversarial re-review: **PASS — APPROVE DESIGN FOR POST-REVIEW OWNER ACCEPTANCE**
+- Post-review owner acceptance: **PENDING / BLOCKED BY CENSUS**
 - Strict-height consensus implementation: **NO-GO**
 
 This track begins the Vision Exchange v1 architecture without modifying or
@@ -69,10 +71,16 @@ The proposed first proof pair is VIS/BTC.
 - [Strict-height review response v1.6-r1](VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R1.md)
 - [Strict-height review response v1.6-r2](VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R2.md)
 - [Strict-height independent re-review package v1.6-r2](VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R2.md)
+- [Strict-height independent review closeout v1.6-r2](VISION_STRICT_HEIGHT_V1_6_R2_REVIEW_CLOSEOUT.md)
 - [Initial independent review report](review/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_REPORT.md)
 - [R1 independent re-review report](review/VISION_STRICT_HEIGHT_V1_6_R1_INDEPENDENT_REREVIEW_REPORT.md)
 - [R2 owner design-model evidence](review/VISION_STRICT_HEIGHT_V1_6_R2_OWNER_MODEL_EVIDENCE.md)
 - [R2 owner design model](review/strict_height_r2_design_conformance_model.ps1)
+- [R2 independent re-review report](review/VISION_STRICT_HEIGHT_V1_6_R2_INDEPENDENT_REREVIEW_REPORT.md)
+- [R2 independent findings](review/VISION_STRICT_HEIGHT_V1_6_R2_REREVIEW_FINDINGS.md)
+- [R2 independent model evidence](review/VISION_STRICT_HEIGHT_V1_6_R2_INDEPENDENT_MODEL_EVIDENCE.md)
+- [R2 independent model](review/VISION_STRICT_HEIGHT_V1_6_R2_INDEPENDENT_MODEL.ps1)
+- [R2 reviewed-input SHA-256 manifest](review/VISION_STRICT_HEIGHT_V1_6_R2_REVIEW_INPUT_SHA256.txt)
 - [Proposed engineering decision record](../DECISIONS/0011_vision_exchange_v1_implementation_gate.md)
 - [Proposed reserved-buyer research decision](../DECISIONS/0012_bitcoin_reserved_htlc_research_profile.md)
 - [Proposed native VIS primitive decision](../DECISIONS/0013_native_vis_swap_primitive_specification.md)
@@ -105,9 +113,14 @@ found one remaining HIGH: the exhaustive incident graph lacked legal halt and
 recovery from `STAGED` and `PARTIAL_LAUNCH`. R2 adds those origin-bound paths,
 clarifies one-channel safety versus two-channel enable authority, and separates
 pre-open filesystem checks from post-open schema/key checks. The signed census
-remains unexecuted. R2 has not passed independent re-review or received owner
-acceptance. Consensus code, migration, protocol changes, height-dependent
-assets, and production Exchange remain **NO-GO**.
+remains unexecuted. Independent r2 review approved the exact design at
+`06445a8` for post-review owner acceptance with 64/64 independent vectors and
+zero open Critical or High findings. The signed census is still pending and
+not waived, so owner acceptance remains blocked. One MEDIUM startup
+evidence-copy contract and three LOW evidence/documentation corrections remain
+required before implementation authorization. Consensus code, migration,
+protocol changes, height-dependent assets, and production Exchange remain
+**NO-GO**.
 
 ## v1.4 compatibility and activation result
 
