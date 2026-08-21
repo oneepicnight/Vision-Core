@@ -321,9 +321,11 @@ historical/non-governing; and the 47-input manifest/model includes both the
 index and preserved historical rollout. Fresh independent review returned
 **APPROVE R5 CORRECTION FOR POST-REVIEW OWNER ACCEPTANCE**, with a 27/27 fresh
 authority model and every retained model passing. `SH16-R4-020` is closed and
-no Critical, High, Medium, or Low finding remains open in r5 scope. Separate
-owner acceptance of the exact r5 commit/tree remains required. The accepted r2
-object and rejected r3/r4 review evidence remain unchanged.
+no Critical, High, Medium, or Low finding remains open in r5 scope. On
+`2026-08-21`, the owner accepted the exact r5 commit/tree for design governance
+only. The accepted r2 object and rejected r3/r4 review evidence remain
+unchanged. Neither the independent approval nor owner acceptance authorizes
+implementation or a downstream action.
 
 Core implementation, migration, release-Core merge, deployment, VIS timelocks,
 and Vision Exchange production remain **NO-GO**. The passing independent r2
@@ -342,6 +344,8 @@ and the indexed-authority correction is in the
 and [r5 independent package](exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R5.md).
 The exact independent approval is recorded in the
 [r5 independent disposition](exchange/VISION_STRICT_HEIGHT_V1_6_R5_INDEPENDENT_REVIEW_DISPOSITION.md).
+The binding owner disposition is recorded in the
+[r5 post-review owner acceptance](exchange/VISION_STRICT_HEIGHT_V1_6_R5_POST_REVIEW_OWNER_ACCEPTANCE.md).
 The census evidence, owner testimony, completed signature threshold, and
 remaining downstream boundaries are recorded in the
 [census execution status](exchange/VISION_STRICT_HEIGHT_V1_6_CENSUS_EXECUTION_STATUS.md)
