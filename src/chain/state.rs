@@ -1,5 +1,4 @@
 use crate::chain::reorg::ReorgRecovery;
-use crate::chain::storage::load_meta;
 use crate::config::constants::*;
 use crate::types::Block;
 use sled::Db;
@@ -91,16 +90,10 @@ impl ChainState {
     pub fn open_with_genesis(data_dir: &str) -> anyhow::Result<Self> {
         let db = sled::open(format!("{}/chain.db", data_dir))?;
         let mut state = Self::empty(db);
-        let has_persisted_tip = load_meta(&state, "tip_height")?.is_some();
-
-        // Try to recover the canonical chain from persistent storage.
-        if let Err(e) = crate::chain::storage::load_canon_chain(&mut state) {
-            if has_persisted_tip {
-                return Err(e);
-            }
-            tracing::warn!("[STATE] Could not reload chain from DB: {}", e);
-            // Non-fatal: node will re-sync from peers.
-        }
+        // An empty database returns Ok with an empty chain. Every malformed,
+        // incomplete, or ambiguous persisted-chain shape is fatal; startup
+        // must never reinterpret loader failure as a fresh database.
+        crate::chain::storage::load_canon_chain(&mut state)?;
 
         Ok(state)
     }
@@ -231,6 +224,11 @@ mod tests {
         ChainState::empty(db)
     }
 
+    fn open_raw_chain_db(data_dir: &std::path::Path) -> sled::Db {
+        fs::create_dir_all(data_dir).unwrap();
+        sled::open(data_dir.join("chain.db")).unwrap()
+    }
+
     #[test]
     fn open_with_genesis_uses_existing_data_directory() {
         let data_dir = tempfile::tempdir().unwrap();
@@ -273,6 +271,74 @@ mod tests {
 
         assert!(ChainState::open_with_genesis(&data_dir.display().to_string()).is_err());
         assert_eq!(fs::read(&blocking_file).unwrap(), b"preserve me");
+    }
+
+    #[test]
+    fn open_with_genesis_rejects_tip_hash_without_tip_height() {
+        let data_dir = tempfile::tempdir().unwrap();
+        let gen = genesis_block();
+        let db = open_raw_chain_db(data_dir.path());
+        db.insert(
+            format!("block:{}", gen.hash()).as_bytes(),
+            bincode::serialize(&gen).unwrap(),
+        )
+        .unwrap();
+        db.insert(b"height:0", gen.hash().as_bytes()).unwrap();
+        db.insert(b"meta:tip_hash", gen.hash().as_bytes()).unwrap();
+        db.insert(b"meta:genesis_hash", gen.hash().as_bytes())
+            .unwrap();
+        db.flush().unwrap();
+        drop(db);
+
+        let error = ChainState::open_with_genesis(&data_dir.path().display().to_string())
+            .err()
+            .expect("asymmetric tip metadata must fail closed");
+
+        assert!(error
+            .to_string()
+            .contains("tip hash exists without tip height"));
+    }
+
+    #[test]
+    fn open_with_genesis_rejects_tip_height_without_tip_hash() {
+        let data_dir = tempfile::tempdir().unwrap();
+        let db = open_raw_chain_db(data_dir.path());
+        db.insert(b"meta:tip_height", b"0").unwrap();
+        db.flush().unwrap();
+        drop(db);
+
+        let error = ChainState::open_with_genesis(&data_dir.path().display().to_string())
+            .err()
+            .expect("asymmetric tip metadata must fail closed");
+
+        assert!(error
+            .to_string()
+            .contains("persisted chain evidence exists without tip hash"));
+    }
+
+    #[test]
+    fn open_with_genesis_rejects_orphaned_chain_evidence_without_tip_metadata() {
+        for (key, value) in [
+            (b"meta:genesis_hash".as_slice(), b"00".as_slice()),
+            (b"block:orphan", b"block-bytes"),
+            (b"height:0", b"hash"),
+            (b"snap:balances:0", b"snapshot"),
+            (b"meta:snapshot:0", b"snapshot-index"),
+        ] {
+            let data_dir = tempfile::tempdir().unwrap();
+            let db = open_raw_chain_db(data_dir.path());
+            db.insert(key, value).unwrap();
+            db.flush().unwrap();
+            drop(db);
+
+            let error = ChainState::open_with_genesis(&data_dir.path().display().to_string())
+                .err()
+                .unwrap_or_else(|| panic!("orphaned evidence {:?} must fail closed", key));
+
+            assert!(error
+                .to_string()
+                .contains("persisted chain evidence exists without tip hash"));
+        }
     }
 
     #[test]

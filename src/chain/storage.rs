@@ -123,9 +123,11 @@ pub fn load_height_index(g: &ChainState, height: u64) -> Result<Option<String>> 
 /// empty the function returns `Ok(())` without modifying any in-memory state.
 pub fn load_canon_chain(g: &mut ChainState) -> Result<()> {
     let Some(tip_hash) = load_meta(g, "tip_hash")? else {
+        let evidence = first_persisted_chain_evidence(g)?;
         anyhow::ensure!(
-            load_meta(g, "tip_height")?.is_none(),
-            "tip height exists without tip hash"
+            evidence.is_none(),
+            "persisted chain evidence exists without tip hash: {}",
+            evidence.unwrap_or_default()
         );
         return Ok(());
     };
@@ -229,6 +231,32 @@ pub fn load_canon_chain(g: &mut ChainState) -> Result<()> {
 
     tracing::info!("[STORAGE] Reloaded {} canonical blocks", g.blocks.len());
     Ok(())
+}
+
+/// Return one persisted legacy-chain key that makes an absent tip hash
+/// ambiguous. This detects incomplete metadata, block/index residue, and
+/// snapshot/genesis evidence without defining the still-unfrozen schema-2
+/// contract.
+fn first_persisted_chain_evidence(g: &ChainState) -> Result<Option<String>> {
+    for key in [b"meta:tip_height".as_slice(), b"meta:genesis_hash"] {
+        if g.db.contains_key(key)? {
+            return Ok(Some(String::from_utf8_lossy(key).into_owned()));
+        }
+    }
+
+    for prefix in [
+        b"block:".as_slice(),
+        b"height:",
+        b"snap:",
+        b"meta:snapshot:",
+    ] {
+        if let Some(entry) = g.db.scan_prefix(prefix).next() {
+            let (key, _) = entry?;
+            return Ok(Some(String::from_utf8_lossy(&key).into_owned()));
+        }
+    }
+
+    Ok(None)
 }
 
 // ─── Metadata ─────────────────────────────────────────────────────────────────
