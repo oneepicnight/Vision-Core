@@ -18,6 +18,7 @@ mod miner;
 mod node;
 mod p2p;
 mod pow;
+mod strict;
 mod tests;
 mod types;
 
