@@ -143,14 +143,19 @@ impl ChainState {
 
     /// Look up a canonical block by height. O(1).
     pub fn block_at(&self, height: u64) -> Option<&Block> {
-        self.blocks.get(height as usize)
+        usize::try_from(height)
+            .ok()
+            .and_then(|index| self.blocks.get(index))
     }
 
     /// Look up a block by hash in both the canonical chain and the side-block
     /// store. Returns a cloned `Block` so the caller owns it independently.
     pub fn block_by_hash(&self, hash: &str) -> Option<Block> {
         if let Some(&h) = self.canon_index.get(hash) {
-            return self.blocks.get(h as usize).cloned();
+            return usize::try_from(h)
+                .ok()
+                .and_then(|index| self.blocks.get(index))
+                .cloned();
         }
         self.side_blocks.get(hash).cloned()
     }

@@ -2,6 +2,7 @@ use crate::chain::ChainState;
 use crate::types::Block;
 use anyhow::{anyhow, Result};
 use sled::Batch;
+use std::collections::HashSet;
 
 // ─── Key scheme ───────────────────────────────────────────────────────────────
 //
@@ -121,22 +122,108 @@ pub fn load_height_index(g: &ChainState, height: u64) -> Result<Option<String>> 
 /// Called once during `ChainState::open_with_genesis`. If the database is
 /// empty the function returns `Ok(())` without modifying any in-memory state.
 pub fn load_canon_chain(g: &mut ChainState) -> Result<()> {
-    let tip_height: u64 = match g.db.get(b"meta:tip_height")? {
-        Some(bytes) => String::from_utf8(bytes.to_vec())?.parse()?,
-        None => return Ok(()), // no chain stored yet
+    let Some(tip_hash) = load_meta(g, "tip_hash")? else {
+        anyhow::ensure!(
+            load_meta(g, "tip_height")?.is_none(),
+            "tip height exists without tip hash"
+        );
+        return Ok(());
     };
+    let claimed_tip_height = load_meta(g, "tip_height")?
+        .ok_or_else(|| anyhow!("tip hash exists without tip height"))?
+        .parse::<u64>()?;
+    anyhow::ensure!(
+        claimed_tip_height <= crate::config::constants::MAX_BLOCK_HEIGHT,
+        "claimed tip height exceeds strict maximum"
+    );
+
+    // The height index is derived data and is not ancestry authority. Walk
+    // from the exact tip block through parent hashes with cycle/gap detection.
+    let mut reverse = Vec::new();
+    let mut visited = HashSet::new();
+    let mut current_hash = tip_hash.clone();
+    loop {
+        anyhow::ensure!(
+            visited.insert(current_hash.clone()),
+            "cycle in canonical parent-hash path at {}",
+            current_hash
+        );
+        let block = load_block(g, &current_hash)?
+            .ok_or_else(|| anyhow!("block missing for canonical hash {}", current_hash))?;
+        anyhow::ensure!(
+            block.hash() == current_hash,
+            "block key/hash mismatch for {}",
+            current_hash
+        );
+        anyhow::ensure!(
+            block.header.number <= crate::config::constants::MAX_BLOCK_HEIGHT,
+            "block {} exceeds strict maximum height",
+            current_hash
+        );
+        let parent_hash = block.header.parent_hash.clone();
+        let is_genesis = block.header.number == 0;
+        reverse.push(block);
+        if is_genesis {
+            anyhow::ensure!(
+                current_hash == crate::genesis::GENESIS_HASH,
+                "canonical ancestry reached wrong genesis {}",
+                current_hash
+            );
+            break;
+        }
+        current_hash = parent_hash;
+        anyhow::ensure!(
+            reverse.len() <= crate::config::constants::MAX_BLOCK_HEIGHT as usize + 1,
+            "canonical ancestry exceeds strict maximum"
+        );
+    }
+    reverse.reverse();
+
+    anyhow::ensure!(
+        reverse.last().map(|block| block.hash()) == Some(tip_hash.as_str()),
+        "canonical ancestry does not end at declared tip"
+    );
+    anyhow::ensure!(
+        reverse.last().map(|block| block.header.number) == Some(claimed_tip_height),
+        "declared tip height disagrees with authenticated tip block"
+    );
 
     let mut cumulative = 0u128;
-    for h in 0..=tip_height {
-        let hash =
-            load_height_index(g, h)?.ok_or_else(|| anyhow!("height index missing at h={}", h))?;
-
-        let block = load_block(g, &hash)?
-            .ok_or_else(|| anyhow!("block missing for hash {} at h={}", hash, h))?;
-
-        cumulative += block.header.difficulty as u128;
+    for (index, block) in reverse.into_iter().enumerate() {
+        let height = u64::try_from(index).map_err(|_| anyhow!("canonical index overflow"))?;
+        anyhow::ensure!(
+            block.header.number == height,
+            "canonical vector/height mismatch: index={} asserted={}",
+            height,
+            block.header.number
+        );
+        if index > 0 {
+            let parent = g
+                .blocks
+                .last()
+                .ok_or_else(|| anyhow!("missing reconstructed parent"))?;
+            crate::chain::strict_height::validate_child_height(
+                parent.hash(),
+                parent.header.number,
+                block.header.number,
+            )?;
+            anyhow::ensure!(
+                block.header.parent_hash == parent.hash(),
+                "canonical parent hash mismatch at height {}",
+                height
+            );
+        }
+        let hash = block.hash().to_string();
+        anyhow::ensure!(
+            load_height_index(g, height)?.as_deref() == Some(hash.as_str()),
+            "derived height index mismatch at h={}",
+            height
+        );
+        cumulative = cumulative
+            .checked_add(block.header.difficulty as u128)
+            .ok_or_else(|| anyhow!("cumulative work overflow at h={}", height))?;
         g.seen_blocks.insert(hash.clone());
-        g.canon_index.insert(hash.clone(), block.header.number);
+        g.canon_index.insert(hash.clone(), height);
         g.cumulative_work.insert(hash, cumulative);
         g.blocks.push(block);
     }
