@@ -315,16 +315,16 @@ compatibility mode.
 - After strict-network launch, recovery is a corrected strict release or halt,
   never rejoining the broad-rule epoch.
 
-Mechanical prevention is defined in
-[Downgrade Prevention r2](VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R2.md):
+Mechanical prevention is normatively defined in
+[Downgrade Prevention r3](VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R3.md):
 strict Core uses `VISION_STRICT_DATA_DIR`, a signed active pointer, and
 `store-v2.sled`; it never consumes the legacy `VISION_DATA_DIR/chain.db`
 layout. Legacy launches against supported strict roots cannot address the
 active strict store, and strict startup rejects sibling/nested legacy residue.
 
-Partial-launch, halt, evidence, correction, and resume authority is defined in
-the signed state machine in
-[Incident Response Runbook r2](VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R2.md).
+Partial-launch, halt, evidence, correction, and resume authority is
+normatively defined in the signed state machine in
+[Incident Response Runbook r3](VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R3.md).
 
 ## Exchange consequences
 

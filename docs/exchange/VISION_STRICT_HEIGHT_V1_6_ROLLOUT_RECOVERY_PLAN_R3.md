@@ -1,6 +1,7 @@
 # Vision-Core v1.6-r3 — Strict Height Rollout and Recovery Plan
 
-- Status: third correction proposed for independent re-review
+- Status: revised after r3 independent **REVISE AND RE-REVIEW**; proposed as a
+  new exact correction object
 - Corrects: `SH16-R2-016`
 - Runtime implementation: **NO-GO**
 - Deployment: **NO-GO**
@@ -12,8 +13,8 @@
 This plan is governed by three normative documents:
 
 1. [database migration protocol r1](VISION_STRICT_HEIGHT_V1_6_DATABASE_MIGRATION_PROTOCOL_R1.md);
-2. [mechanical downgrade prevention r2](VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R2.md); and
-3. [incident response runbook r2](VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R2.md).
+2. [mechanical downgrade prevention r3](VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R3.md); and
+3. [incident response runbook r3](VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R3.md).
 
 If this summary conflicts with a normative document, the safer fail-closed
 requirement controls and the conflict is a blocking review finding.

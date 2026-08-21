@@ -1,6 +1,7 @@
 # Vision-Core v1.6-r3 — Mechanical Downgrade Prevention
 
-- Status: third correction proposed for independent re-review; no implementation authority
+- Status: revised after r3 independent **REVISE AND RE-REVIEW**; no
+  implementation authority
 - Closes: `SH16-002`
 - Also addresses: `SH16-R1-010`
 - Corrects: `SH16-R2-013`
@@ -112,7 +113,14 @@ before sled open. `STRICT_LAUNCH_MANIFEST.json` freezes:
 - one existing canonical absolute `startup_evidence_root`;
 - its final handle-based filesystem/volume identity;
 - `minimum_free_bytes_before_copy`, `minimum_reserve_bytes_after_copy`,
-  `maximum_retained_attempts`, and `maximum_retained_bytes`;
+  `maximum_retained_attempts`, and `maximum_retained_allocated_bytes`;
+- `filesystem_allocation_unit_bytes`, the reviewed filesystem-allocation
+  accounting adapter ID, `maximum_evidence_metadata_bytes_per_attempt`, and a
+  conservative `filesystem_overhead_budget_bytes_per_attempt` covering
+  directory entries, allocation metadata, journal/write-through cost, and any
+  copy-tool temporary allocation;
+- the reviewed platform durability-adapter ID and exact primitive/flag profile
+  used for file flush, atomic rename, and containing-directory persistence;
 - the launch ID, node ID, active strict root, and active store ID to which the
   policy applies; and
 - the retention period and the authority required for supersession or later
@@ -129,21 +137,44 @@ distinct physical volume/device identities. Neither the source walk nor the
 copy operation follows links or reparses; finding one fails before sled open.
 
 With the node stopped and its exclusive storage lock held, startup enumerates
-the complete active store by normalized relative path, size, and SHA-256. Let
-`source_bytes` be the exact sum of manifest file sizes. The signed capacity
-values are valid only when:
+the complete active store by normalized relative path, size, SHA-256, and file
+identity. It rejects links, sparse extents or compression states that the
+reviewed allocation adapter cannot conservatively bound. Define, using checked
+unsigned arithmetic:
 
 ```text
-minimum_free_bytes_before_copy >= source_bytes + minimum_reserve_bytes_after_copy
-maximum_retained_attempts >= 1
-maximum_retained_bytes >= source_bytes
+source_logical_bytes = sum(file_size)
+payload_allocation_upper_bound = sum(round_up(file_size, filesystem_allocation_unit_bytes))
+attempt_budget_bytes = payload_allocation_upper_bound
+                     + maximum_evidence_metadata_bytes_per_attempt
+                     + filesystem_overhead_budget_bytes_per_attempt
 ```
 
-Startup also requires actual free bytes to meet
-`minimum_free_bytes_before_copy` and refuses a new attempt when its conservative
-projected bytes/count would exceed either signed maximum. Integer arithmetic is
-checked and overflow fails closed. Startup never deletes evidence to make a
-capacity check pass.
+The evidence metadata budget includes the incomplete marker, source and
+destination manifests, temporary and final complete-marker bytes, disposition
+sidecars required by this startup, and their allocation-unit rounding. The
+filesystem overhead budget is a separately signed, platform/filesystem-specific
+worst-case bound; an unsupported filesystem or unreviewed accounting adapter
+fails closed. Before creating an attempt, startup measures actual allocated
+bytes for every retained attempt, including its payload, markers, manifests,
+directories, and filesystem allocation overhead. The signed capacity values
+are valid only when:
+
+```text
+minimum_free_bytes_before_copy >= attempt_budget_bytes + minimum_reserve_bytes_after_copy
+maximum_retained_attempts >= 1
+maximum_retained_allocated_bytes >= retained_allocated_bytes_before + attempt_budget_bytes
+```
+
+Startup also requires actual free bytes from the pinned evidence-volume handle
+to meet `minimum_free_bytes_before_copy` and refuses a new attempt when the
+checked projected allocated bytes/count would exceed either signed maximum.
+It continuously fails closed if the source grows or changes, any metadata or
+filesystem-overhead budget is exceeded, or observed free space can no longer
+preserve the signed reserve. Integer addition, multiplication, rounding, and
+unit conversion are checked; overflow or an unavailable/ambiguous allocation
+measurement fails closed. Startup never deletes evidence to make a capacity
+check pass.
 
 Each copy uses a never-reused CSPRNG attempt ID and an exclusively created path:
 
@@ -161,10 +192,41 @@ manifest hash, tool/binary hashes, and start time. The only state progression
 is `ABSENT -> INCOMPLETE -> COMPLETE`; an attempt ID is never retried or reused.
 
 After copying, startup re-enumerates source and destination, requires exact
-path/size/SHA-256 equality, confirms the source manifest did not change, writes
-and flushes `ATTEMPT_COMPLETE.json.tmp`, and atomically renames it to
-`ATTEMPT_COMPLETE.json`. Only that complete marker satisfies the gate. The
-sealed stopped-store copy is made before sled open and is never opened.
+path/size/SHA-256 equality, and confirms that the source identity, manifest,
+size, and allocation observations did not change or grow. It writes canonical
+`ATTEMPT_COMPLETE.json.tmp`, flushes its contents and metadata, and verifies
+the flushed bytes by reopening through the pinned no-follow parent handle. It
+then performs a no-replace atomic rename to `ATTEMPT_COMPLETE.json`. After the rename, startup applies the reviewed barrier to the containing directory and flushes its directory metadata with the reviewed persistence primitive. The
+adapter must report durable success. Platforms/filesystems without a reviewed
+directory/rename durability barrier are unsupported and fail closed.
+
+Startup then reopens the final marker through the same pinned parent handle and
+requires the expected file identity, canonical bytes, SHA-256, attempt state,
+launch/node/store bindings, and source/destination manifest hashes. Immediately
+after that durability and identity proof—and still before quarantine sled
+open—it remeasures actual post-copy free bytes, actual allocated bytes for the
+attempt and all retained attempts, and retained attempt count from the pinned
+volume/root handles. It requires:
+
+```text
+actual_post_copy_free_bytes >= minimum_reserve_bytes_after_copy
+actual_attempt_allocated_bytes <= attempt_budget_bytes
+actual_retained_attempt_count <= maximum_retained_attempts
+actual_retained_allocated_bytes <= maximum_retained_allocated_bytes
+```
+
+The final marker is necessary but never sufficient by filename alone. A source
+change/growth, budget overrun, failed/ambiguous durability barrier, reopen or
+identity mismatch, insufficient post-copy actual free bytes, or post-copy
+count/byte ceiling violation classifies the attempt as `INCOMPLETE`, halts
+before sled open, and preserves every artifact. Only the conjunction of the
+durable marker proof and all post-copy measurements changes the evaluated
+state to `COMPLETE`. The sealed stopped-store copy is made before sled open and
+is never opened.
+
+The post-copy actual free bytes check must prove the signed reserve immediately
+before quarantine open; a pre-copy projection or marker filename cannot
+substitute for that measurement.
 
 Interruption or any mismatch leaves the attempt `INCOMPLETE`, halts startup
 before sled open, and preserves the partial tree and original marker. A later
@@ -225,14 +287,17 @@ through a newly owner-signed launch-manifest amendment.
 | `DOWN-008` | Copy strict blocks out of band | Strict validator enforces strict rules; old handshake is irrelevant. |
 | `DOWN-009` | Recover from sibling/nested downgrade residue | New clean root reproduces exact prior tip/state; contaminated root remains preserved. |
 | `DOWN-010` | Run Phase-1 filesystem/control scan | Detect paths, links, control tamper, and `chain.db` without opening sled or claiming internal-key inspection. |
-| `DOWN-011` | Run Phase-2 evidence-copy and quarantine-open contract | Require safe distinct paths, signed capacity, a unique complete attempt, exact copy verification, recorded recovery writes, and schema/key validation before chain loading or services. |
+| `DOWN-011` | Run Phase-2 evidence-copy and quarantine-open contract | Require safe distinct paths, checked payload/metadata/filesystem budgets, a unique attempt, exact copy verification, durable final rename/directory metadata, post-copy actual reserve/ceiling checks, recorded recovery writes, and schema/key validation before chain loading or services. |
 | `DOWN-012` | Inject Phase-2 internal mismatch | Close, remain unready, preserve the complete pre-open copy plus post-open evidence, and enter incident handling. |
 
 `DOWN-011` must include canonical-path alias, same-volume, nesting, symlink/
-reparse, insufficient-capacity, signed-limit, interrupted-copy, reused-attempt,
-missing-complete-marker, source-change, copy-mismatch, and retention-ceiling
-subcases. Every failure must occur before sled open except the intentionally
-post-open schema/key/recovery-write subcases.
+reparse, insufficient-capacity, metadata-budget, filesystem-allocation/
+overhead-budget, checked-overflow, source-growth, interrupted-copy,
+reused-attempt, missing-complete-marker, rename/directory-durability,
+final-marker-reopen/identity, copy-mismatch, post-copy-reserve, and post-copy
+retained-count/allocated-byte ceiling subcases. Every failure must occur before
+sled open except the intentionally post-open schema/key/recovery-write
+subcases.
 
 Repeat `DOWN-001`, `DOWN-002`, `DOWN-006`, and `DOWN-009` with canonical-path
 aliases, relative paths, case variants, symlinks, and Windows junction/reparse

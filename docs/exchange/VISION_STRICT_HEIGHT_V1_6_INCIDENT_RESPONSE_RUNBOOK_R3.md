@@ -1,6 +1,7 @@
 # Vision-Core v1.6-r3 — Strict-Network Incident Response Runbook
 
-- Status: third correction proposed for independent re-review; no deployment authority
+- Status: revised after r3 independent **REVISE AND RE-REVIEW**; no deployment
+  authority
 - Closes: `SH16-003`
 - Also addresses: `SH16-R1-011`
 - Corrects: `SH16-R2-013`
@@ -27,8 +28,10 @@ The launch manifest freezes:
   migration report hashes;
 - startup evidence policy ID, canonical evidence root and final handle/volume
   identity, launch/node/store bindings, minimum pre-copy free bytes, minimum
-  post-copy reserve bytes, maximum retained attempt count/bytes, and retention/
-  supersession authority;
+  post-copy reserve bytes, maximum retained attempt count/allocated bytes,
+  allocation unit and reviewed allocation-accounting adapter, evidence-metadata
+  and filesystem-overhead budgets, reviewed rename/directory-durability adapter,
+  and retention/supersession authority;
 - authenticated primary and secondary communication channels;
 - launch window; and
 - owner signature.

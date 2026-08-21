@@ -1,7 +1,8 @@
 # 0016: Strict Parent-Relative Block Height
 
-- Status: Accepted at r2 for design governance; r3 corrections pending fresh
-  independent review; implementation unauthorized
+- Status: Accepted at r2 for design governance; r3 review returned **REVISE AND
+  RE-REVIEW**; revised correction object pending fresh independent review;
+  implementation unauthorized
 - Prior owner disposition: accepted for independent review at `ddb5c8e`
 - Independent review result: r2 **APPROVE DESIGN FOR POST-REVIEW OWNER
   ACCEPTANCE**; earlier reviews failed
@@ -87,7 +88,7 @@ implementation authority.
 | Disposition | **APPROVE DESIGN FOR POST-REVIEW OWNER ACCEPTANCE** |
 | Critical/High open | 0 |
 | Independent model | 64 pass, 0 fail |
-| Census | **PENDING; NOT WAIVED** |
+| Census | **CLOSED; COMPLETE SIGNATURE THRESHOLD; NOT WAIVED** |
 
 The review also leaves `SH16-R2-013` MEDIUM and `SH16-R2-014` through
 `SH16-R2-016` LOW open for correction before implementation authorization.
@@ -100,8 +101,13 @@ The binding disposition and retained NO-GO boundaries are recorded in
 `VISION_STRICT_HEIGHT_V1_6_R2_POST_REVIEW_OWNER_ACCEPTANCE.md`.
 
 The owner then authorized correction of `SH16-R2-013` through
-`SH16-R2-016`. Those corrections are an r3 candidate, not a rewrite of the
-accepted r2 object. The r3 owner model passes 50/50, but fresh independent r3
+`SH16-R2-016`. Those corrections are a separate candidate, not a rewrite of
+the accepted r2 object. Independent r3 review of commit `8dcea05`, tree
+`9eb9c49`, returned **REVISE AND RE-REVIEW**: `SH16-R2-014` and
+`SH16-R2-015` closed, while `SH16-R3-017` through `SH16-R3-019` identified a
+split normative authority chain, incomplete capacity accounting/post-copy
+verification, and a missing durable final-rename/directory barrier. The
+revised correction object addresses only those findings. Fresh independent
 review and a later owner disposition remain required before implementation can
 be considered.
 
@@ -187,8 +193,12 @@ separate product and migration decision. It does not block strict height when
 legacy import is excluded from this release.
 
 The exact copy-before-open, schema-2, signed-report, quarantine, staged-build,
-atomic activation, downgrade-isolation, and interruption behavior is normative
-in the linked r1 database protocol and r2 downgrade document.
+atomic activation, downgrade-isolation, evidence-capacity, durable-marker, and
+interruption behavior is normative in the linked r1 database protocol. The r3 downgrade document is normative for mechanical isolation and the pre-open
+evidence gate. The r3 incident runbook is normative for launch, halt,
+evidence, correction, recovery, and resume authority. The r2 downgrade and
+incident documents are retained only as historical owner-accepted evidence;
+they do not govern the correction object.
 
 ## Reorganization behavior
 
@@ -232,8 +242,9 @@ weight.
 
 ## Decisions and evidence still required before implementation
 
-1. Preserve the accepted r2 object and obtain fresh independent review of the
-   r3 MEDIUM/LOW corrections without rewriting reviewed evidence.
+1. Preserve the accepted r2 object and rejected r3 review evidence, and obtain
+   fresh independent review of the revised correction object without rewriting
+   either prior review object.
 2. Preserve the owner-accepted protocol `5`, consensus version `4`, ruleset,
    schema, and maximum-height identities; any revision requires a new review.
 3. Preserve the completed signed census, repeat it at implementation/release
@@ -263,7 +274,8 @@ weight.
 | Independent r2 re-review | **PASS — APPROVE DESIGN FOR POST-REVIEW OWNER ACCEPTANCE** |
 | Signed network/database census | **COMPLETE SIGNATURE THRESHOLD VERIFIED; `SH16-005` CLOSED, NOT WAIVED** |
 | Post-review owner acceptance | **COMPLETE FOR EXACT R2 DESIGN; IMPLEMENTATION NOT AUTHORIZED** |
-| R3 MEDIUM/LOW corrections | **CORRECTED IN CANDIDATE; FRESH INDEPENDENT REVIEW PENDING** |
+| R3 independent review | **REVISE AND RE-REVIEW** |
+| R4 correction object | **CORRECTED IN CANDIDATE; FRESH INDEPENDENT REVIEW PENDING** |
 | Consensus implementation | **NO-GO** |
 | Merge to release Core | **NO-GO** |
 | Deployment | **NO-GO** |
@@ -280,15 +292,20 @@ weight.
 - [v1.6-r2 independent re-review package](../exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R2.md)
 - [v1.6-r1 review response](../exchange/VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R1.md)
 - [v1.6-r1 database migration protocol](../exchange/VISION_STRICT_HEIGHT_V1_6_DATABASE_MIGRATION_PROTOCOL_R1.md)
-- [v1.6-r2 downgrade prevention](../exchange/VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R2.md)
-- [v1.6-r2 incident runbook](../exchange/VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R2.md)
+- [historical owner-accepted v1.6-r2 downgrade prevention](../exchange/VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R2.md)
+- [historical owner-accepted v1.6-r2 incident runbook](../exchange/VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R2.md)
 - [v1.6-r2 review response](../exchange/VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R2.md)
 - [v1.6-r2 post-review owner acceptance](../exchange/VISION_STRICT_HEIGHT_V1_6_R2_POST_REVIEW_OWNER_ACCEPTANCE.md)
 - [v1.6-r3 review response](../exchange/VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R3.md)
+- [normative v1.6-r3 downgrade prevention](../exchange/VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R3.md)
+- [normative v1.6-r3 incident runbook](../exchange/VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R3.md)
+- [normative v1.6-r3 rollout/recovery plan](../exchange/VISION_STRICT_HEIGHT_V1_6_ROLLOUT_RECOVERY_PLAN_R3.md)
+- [r3 independent re-review report](../exchange/review/r3-review-v1/VISION_STRICT_HEIGHT_V1_6_R3_INDEPENDENT_REREVIEW_REPORT.md)
+- [r3 independent findings](../exchange/review/r3-review-v1/VISION_STRICT_HEIGHT_V1_6_R3_REREVIEW_FINDINGS.md)
+- [r3 independent disposition](../exchange/VISION_STRICT_HEIGHT_V1_6_R3_INDEPENDENT_REVIEW_DISPOSITION.md)
 - [v1.6-r3 independent re-review package](../exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R3.md)
-- [v1.6-r3 downgrade prevention](../exchange/VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R3.md)
-- [v1.6-r3 incident runbook](../exchange/VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R3.md)
-- [v1.6-r3 rollout/recovery plan](../exchange/VISION_STRICT_HEIGHT_V1_6_ROLLOUT_RECOVERY_PLAN_R3.md)
+- [v1.6-r4 review response](../exchange/VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R4.md)
+- [v1.6-r4 independent re-review package](../exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R4.md)
 - [v1.6-r1 network/database census attestation](../exchange/VISION_STRICT_HEIGHT_V1_6_NETWORK_CENSUS_ATTESTATION_R1.md)
 - [initial independent review report](../exchange/review/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_REPORT.md)
 - [r1 independent re-review report](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R1_INDEPENDENT_REREVIEW_REPORT.md)
@@ -300,4 +317,6 @@ weight.
 - [r2 owner model evidence](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R2_OWNER_MODEL_EVIDENCE.md)
 - [r3 owner model evidence](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R3_OWNER_MODEL_EVIDENCE.md)
 - [r3 reviewed-input SHA-256 manifest](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R3_REVIEW_INPUT_SHA256.txt)
+- [r4 owner model evidence](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R4_OWNER_MODEL_EVIDENCE.md)
+- [r4 reviewed-input SHA-256 manifest](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R4_REVIEW_INPUT_SHA256.txt)
 - [Consensus Boundaries](../CONSENSUS_BOUNDARIES.md)
