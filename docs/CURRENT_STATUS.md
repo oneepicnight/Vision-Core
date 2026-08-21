@@ -257,7 +257,7 @@ remains in the linked policy or ledger.
 | OD-11 | Define emergency chain and database incident-recovery authority and procedures. | [ENGINEERING_PLAYBOOK.md](ENGINEERING_PLAYBOOK.md) |
 | OD-12 | Approve the exact scope and compatibility classification of the planned Vision-Core v1.1.0 milestone. | [ROADMAP.md](ROADMAP.md) |
 
-## Current Consensus Design Review: Strict Height v1.6-r2
+## Current Consensus Design Review: Strict Height v1.6-r2 / r4 Correction
 
 The original review reproduced `[0,2]`, `[0,1,1]`, greater-work reorganization
 to `[0,100,1]`, index-resolution panic, and debug extreme-height arithmetic
@@ -294,13 +294,22 @@ r2 design for design governance. That acceptance does not authorize
 implementation.
 
 The owner subsequently authorized an r3 correction candidate for the remaining
-MEDIUM startup evidence-copy contract and three LOW documentation/evidence
-findings. The immutable review object is commit
-`8dcea05860902dbcf7dd8eed11ce8dbedc183e8e`, tree
-`9eb9c49c771ddd81d49f99b7eccf7ccb70bdfc10`. The r3 owner model passes
-50/50. The findings are corrected in the candidate but remain open pending
-fresh independent r3 review and a later owner disposition. The accepted r2
-evidence remains unchanged.
+MEDIUM/LOW findings. Independent review of commit `8dcea05`, tree `9eb9c49`,
+returned **REVISE AND RE-REVIEW** with two MEDIUM findings and one LOW finding:
+the authority chain still named r2 documents as normative, capacity accounting
+omitted evidence/filesystem overhead and post-copy measurements, and the final
+rename lacked a containing-directory durability barrier. `SH16-R2-014` and
+`015` closed; `016` was locally corrected but remained blocked by the authority
+split.
+
+The revised r4 correction object is commit
+`bb54376cbe8846666ba6689e88816a85cfe03ee7`, tree
+`38bc9386d85bf169bfb64f8b6a2c069057c25fe8`. Its raw-input manifest passes
+29/29; the preserved r2 model passes 64/64, r3 owner model 50/50, unchanged r3
+independent model 54/54 on the corrected text, and expanded r4 owner model
+75/75. These are owner-side correction results. Fresh independent r4 review
+and a later owner disposition remain required. The accepted r2 object and
+rejected r3 review evidence remain unchanged.
 
 Core implementation, migration, release-Core merge, deployment, VIS timelocks,
 and Vision Exchange production remain **NO-GO**. The passing independent r2
@@ -310,8 +319,11 @@ See [ADR 0016](DECISIONS/0016_strict_parent_relative_height.md) and the
 [r2 independent review closeout](exchange/VISION_STRICT_HEIGHT_V1_6_R2_REVIEW_CLOSEOUT.md).
 The exact r2 owner disposition is in the
 [post-review owner acceptance](exchange/VISION_STRICT_HEIGHT_V1_6_R2_POST_REVIEW_OWNER_ACCEPTANCE.md),
-and the proposed corrections are in the
-[r3 review response](exchange/VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R3.md).
+the r3 rejection is recorded in the
+[r3 independent disposition](exchange/VISION_STRICT_HEIGHT_V1_6_R3_INDEPENDENT_REVIEW_DISPOSITION.md),
+and the revised corrections are in the
+[r4 review response](exchange/VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R4.md)
+and [r4 independent package](exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R4.md).
 The census evidence, owner testimony, completed signature threshold, and
 remaining downstream boundaries are recorded in the
 [census execution status](exchange/VISION_STRICT_HEIGHT_V1_6_CENSUS_EXECUTION_STATUS.md)

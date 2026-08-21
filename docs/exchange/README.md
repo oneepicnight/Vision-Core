@@ -1,11 +1,14 @@
-# Vision Exchange / Vision-Core Strict Height v1.6-r3 Design Track
+# Vision Exchange / Vision-Core Strict Height v1.6-r4 Design Track
 
-- Status: exact r2 design owner-accepted; r3 MEDIUM/LOW corrections proposed
-  for fresh independent review; census gate closed without waiver
+- Status: exact r2 design owner-accepted; r3 review returned **REVISE AND
+  RE-REVIEW**; r4 corrections proposed for fresh independent review; census
+  gate closed without waiver
 - Date: 2026-08-21, America/New_York
 - Strict-height revision branch: `design/vision-core-strict-height-v1-6-r2`
-- R3 correction commit: `8dcea05860902dbcf7dd8eed11ce8dbedc183e8e`
-- R3 correction tree: `9eb9c49c771ddd81d49f99b7eccf7ccb70bdfc10`
+- Rejected r3 commit/tree: `8dcea05860902dbcf7dd8eed11ce8dbedc183e8e` /
+  `9eb9c49c771ddd81d49f99b7eccf7ccb70bdfc10`
+- R4 correction commit/tree: `bb54376cbe8846666ba6689e88816a85cfe03ee7` /
+  `38bc9386d85bf169bfb64f8b6a2c069057c25fe8`
 - Baseline: Vision-Core `origin/main` at
   `890c98a02c7147e166805fe52002d22d1fcd81f9`
 - Vision Exchange concept: **GO**
@@ -20,8 +23,9 @@
 - Height activation design: **GO for owner and independent review**
 - Height-dependent VIS implementation: **NO-GO**
 - Authoritative lineage investigation: **RESOLVED — separate obsolete testnets**
-- Strict parent-relative height design: **R2 OWNER-ACCEPTED; R3 CORRECTIONS PENDING REVIEW**
-- Independent adversarial re-review: **PASS — APPROVE DESIGN FOR POST-REVIEW OWNER ACCEPTANCE**
+- Strict parent-relative height design: **R2 OWNER-ACCEPTED; R3 REJECTED; R4 CORRECTIONS PENDING REVIEW**
+- R2 independent adversarial re-review: **PASS — APPROVE DESIGN FOR POST-REVIEW OWNER ACCEPTANCE**
+- R3 correction re-review: **REVISE AND RE-REVIEW**
 - Post-review owner acceptance: **COMPLETE FOR EXACT R2 DESIGN**
 - Strict-height consensus implementation: **NO-GO**
 
@@ -74,8 +78,11 @@ The proposed first proof pair is VIS/BTC.
 - [Strict-height review response v1.6-r2](VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R2.md)
 - [Strict-height post-review owner acceptance v1.6-r2](VISION_STRICT_HEIGHT_V1_6_R2_POST_REVIEW_OWNER_ACCEPTANCE.md)
 - [Strict-height review response v1.6-r3](VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R3.md)
+- [Strict-height r3 independent disposition](VISION_STRICT_HEIGHT_V1_6_R3_INDEPENDENT_REVIEW_DISPOSITION.md)
+- [Strict-height review response v1.6-r4](VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R4.md)
 - [Strict-height independent re-review package v1.6-r2](VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R2.md)
 - [Strict-height independent re-review package v1.6-r3](VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R3.md)
+- [Strict-height independent re-review package v1.6-r4](VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R4.md)
 - [Strict-height downgrade prevention v1.6-r3](VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R3.md)
 - [Strict-height incident response runbook v1.6-r3](VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R3.md)
 - [Strict-height rollout/recovery plan v1.6-r3](VISION_STRICT_HEIGHT_V1_6_ROLLOUT_RECOVERY_PLAN_R3.md)
@@ -98,6 +105,11 @@ The proposed first proof pair is VIS/BTC.
 - [R3 owner design-model evidence](review/VISION_STRICT_HEIGHT_V1_6_R3_OWNER_MODEL_EVIDENCE.md)
 - [R3 owner design model](review/strict_height_r3_design_conformance_model.ps1)
 - [R3 reviewed-input SHA-256 manifest](review/VISION_STRICT_HEIGHT_V1_6_R3_REVIEW_INPUT_SHA256.txt)
+- [R3 independent re-review output](review/r3-review-v1/VISION_STRICT_HEIGHT_V1_6_R3_INDEPENDENT_REREVIEW_REPORT.md)
+- [R3 independent findings](review/r3-review-v1/VISION_STRICT_HEIGHT_V1_6_R3_REREVIEW_FINDINGS.md)
+- [R4 owner design-model evidence](review/VISION_STRICT_HEIGHT_V1_6_R4_OWNER_MODEL_EVIDENCE.md)
+- [R4 owner design model](review/strict_height_r4_design_conformance_model.ps1)
+- [R4 reviewed-input SHA-256 manifest](review/VISION_STRICT_HEIGHT_V1_6_R4_REVIEW_INPUT_SHA256.txt)
 - [R2 independent re-review report](review/VISION_STRICT_HEIGHT_V1_6_R2_INDEPENDENT_REREVIEW_REPORT.md)
 - [R2 independent findings](review/VISION_STRICT_HEIGHT_V1_6_R2_REREVIEW_FINDINGS.md)
 - [R2 independent model evidence](review/VISION_STRICT_HEIGHT_V1_6_R2_INDEPENDENT_MODEL_EVIDENCE.md)
@@ -146,12 +158,15 @@ checks remain passed. A fresh independent reviewer reproduced the final
 signature checks at 32/32 and the census evidence at 39/39, added a valid
 detached reviewer signature, and recommended closure. Owner-controlled import
 verification passed, so `SH16-005` is closed without waiver. The owner accepted
-the exact r2 design, then authorized an r3 correction candidate for the
-remaining MEDIUM startup evidence-copy contract and three LOW findings. The r3
-owner model passes 50/50, but fresh independent review and a later r3 owner
-disposition remain required before implementation authorization. Consensus code, migration,
-protocol changes, height-dependent assets, and production Exchange remain
-**NO-GO**.
+the exact r2 design, then authorized an r3 correction candidate. Independent
+r3 review closed `SH16-R2-014` and `015` but returned **REVISE AND RE-REVIEW**
+for a split authority chain, incomplete evidence-capacity/post-copy accounting,
+and missing final-rename/directory durability. The r4 object corrects those
+findings; its 29/29 raw manifest and 75/75 owner model pass, and the prior
+independent model now reports 54/54 on the revised text. Fresh independent r4
+review and a later owner disposition remain required. Consensus code,
+migration, protocol changes, height-dependent assets, and production Exchange
+remain **NO-GO**.
 
 ## v1.4 compatibility and activation result
 
