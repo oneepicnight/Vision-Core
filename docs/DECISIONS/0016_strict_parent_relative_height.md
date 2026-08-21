@@ -1,7 +1,8 @@
 # 0016: Strict Parent-Relative Block Height
 
 - Status: Exact r5 correction independently approved and owner-accepted for
-  design governance; implementation unauthorized
+  design governance; a bounded non-migration implementation tranche is in
+  local review and remains NO-GO
 - Prior owner disposition: accepted for independent review at `ddb5c8e`
 - Independent review result: r2 **APPROVE DESIGN FOR POST-REVIEW OWNER
   ACCEPTANCE**; r5 **APPROVE R5 CORRECTION FOR POST-REVIEW OWNER ACCEPTANCE**;
@@ -10,7 +11,9 @@
   independently reviewed at `06445a8`
 - Post-review owner disposition: r2 design and exact r5 correction accepted
   `2026-08-21`
-- Runtime/implementation authority: none
+- Runtime/implementation authority: plan boundaries 1–13 and 16–18 only,
+  explicitly authorized `2026-08-21` against baseline `65978a0`; migration
+  boundaries 14–15 and every downstream action remain unauthorized
 - Scope: modern Vision-Core consensus design
 - Supersedes: proposed ADR 0015 for modern Vision-Core activation design
 - Depends on: ADR 0014 and the v1.5 authoritative-lineage investigation
@@ -120,8 +123,10 @@ bytes remain unchanged and non-governing. Independent r5 review approved the
 exact correction at commit `412a4f17e2eb6de23505e1bc16c66f986066ea34`,
 tree `b4981205be247e3e8e5c7d918b69693b623bcec7`, and closed
 `SH16-R4-020`. On `2026-08-21`, the owner accepted that exact commit/tree for
-design governance only. Implementation and all downstream actions remain
-unauthorized. The binding r5 disposition is recorded in
+design governance only. That acceptance did not grant implementation
+authority. The later bounded authorization does not amend the accepted design
+object and does not authorize migration or downstream action. The binding r5
+disposition is recorded in
 `VISION_STRICT_HEIGHT_V1_6_R5_POST_REVIEW_OWNER_ACCEPTANCE.md`.
 
 ## Retained rule baseline
@@ -253,7 +258,7 @@ weight.
 | Silently renumber malformed blocks | Changes committed block bytes, hashes, rewards, PoW, and ledger history. |
 | New genesis solely for strict height | Not presently necessary; remains an owner option if modern network identity changes before launch. |
 
-## Decisions and evidence still required before implementation
+## Decisions and evidence still required before implementation completion
 
 1. Preserve the accepted r2 object, rejected r3/r4 review evidence, exact r5
    independent approval, and exact r5 post-review owner acceptance without
@@ -265,12 +270,14 @@ weight.
    lineage.
 4. Keep legacy Vision Node testnet import excluded; any later import is a
    separately designed and authorized product.
-5. Approve database schema, preflight, backup, reindex, downgrade, and incident
-   recovery policy.
+5. Freeze and independently review the exact schema-2 key/value contract,
+   control-object/signature schemas, and Windows/Linux filesystem-adapter
+   profiles before wiring strict startup or persistence.
 6. Approve the rollout topology and the minimum strict-chain maturity required
    before any height-dependent VIS primitive may hold value.
-7. Separately authorize an isolated implementation only after independent
-   review closes all blocking findings.
+7. Independently review the partial local candidate, then separately authorize
+   any remaining implementation boundary. Migration remains a distinct owner
+   authorization.
 
 ## Gate
 
@@ -286,11 +293,11 @@ weight.
 | Legacy testnet import | **EXCLUDED** |
 | Independent r2 re-review | **PASS — APPROVE DESIGN FOR POST-REVIEW OWNER ACCEPTANCE** |
 | Signed network/database census | **COMPLETE SIGNATURE THRESHOLD VERIFIED; `SH16-005` CLOSED, NOT WAIVED** |
-| Post-review owner acceptance | **COMPLETE FOR EXACT R2 DESIGN AND EXACT R5 CORRECTION; IMPLEMENTATION NOT AUTHORIZED** |
+| Post-review owner acceptance | **COMPLETE FOR EXACT R2 DESIGN AND EXACT R5 CORRECTION; DESIGN GOVERNANCE ONLY** |
 | R3 independent review | **REVISE AND RE-REVIEW** |
 | R4 independent review | **REVISE AND RE-REVIEW** |
 | R5 correction object | **INDEPENDENTLY APPROVED AND OWNER-ACCEPTED; DESIGN GOVERNANCE ONLY** |
-| Consensus implementation | **NO-GO** |
+| Consensus implementation | **PARTIAL LOCAL CANDIDATE; INDEPENDENT REVIEW REQUIRED; NO-GO FOR PROMOTION** |
 | Merge to release Core | **NO-GO** |
 | Deployment | **NO-GO** |
 | Height-dependent VIS implementation | **NO-GO** |
@@ -325,6 +332,7 @@ weight.
 - [v1.6-r5 independent re-review package](../exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R5.md)
 - [r5 independent disposition](../exchange/VISION_STRICT_HEIGHT_V1_6_R5_INDEPENDENT_REVIEW_DISPOSITION.md)
 - [v1.6-r5 post-review owner acceptance](../exchange/VISION_STRICT_HEIGHT_V1_6_R5_POST_REVIEW_OWNER_ACCEPTANCE.md)
+- [v1.6 implementation status R1](../exchange/VISION_STRICT_HEIGHT_V1_6_IMPLEMENTATION_STATUS_R1.md)
 - [v1.6-r1 network/database census attestation](../exchange/VISION_STRICT_HEIGHT_V1_6_NETWORK_CENSUS_ATTESTATION_R1.md)
 - [initial independent review report](../exchange/review/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_REPORT.md)
 - [r1 independent re-review report](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R1_INDEPENDENT_REREVIEW_REPORT.md)

@@ -324,12 +324,30 @@ authority model and every retained model passing. `SH16-R4-020` is closed and
 no Critical, High, Medium, or Low finding remains open in r5 scope. On
 `2026-08-21`, the owner accepted the exact r5 commit/tree for design governance
 only. The accepted r2 object and rejected r3/r4 review evidence remain
-unchanged. Neither the independent approval nor owner acceptance authorizes
-implementation or a downstream action.
+unchanged. Neither the independent approval nor owner acceptance itself
+authorizes implementation or a downstream action. On `2026-08-21`, the owner
+separately authorized implementation-plan boundaries 1–13 and 16–18 against
+baseline `65978a013ea96d4deaa186fd8f1cceba1adb08d0`. Migration boundaries
+14–15, merge, release, deployment, and downstream work remain unauthorized.
 
-Core implementation, migration, release-Core merge, deployment, VIS timelocks,
-and Vision Exchange production remain **NO-GO**. The passing independent r2
-review is design evidence, not implementation authority.
+A partial local implementation candidate now contains the primary consensus
+gate, defensive reorganization/mining/restart checks, protocol identity,
+canonical signature primitives, incident-state primitives, and independent
+vectors. Strict startup and schema-2 persistence are deliberately unwired: the
+accepted design does not freeze the exact schema-2 key/value contract,
+control-object fields/signature envelopes, or reviewed Windows/Linux filesystem
+adapter profiles required to implement them without making a new design
+choice. The local candidate still follows the legacy data-directory startup
+path and is not runnable or promotable as strict Core.
+
+Final serial validation at source commit `26ebdb2` produced 603 pass, 3
+intermittent fail, and 1 ignored; each failed sync/restart test passed when
+immediately reproduced alone. That unresolved non-determinism is an additional
+implementation-review blocker and is not waived.
+
+Implementation acceptance, migration, release-Core merge, deployment, VIS
+timelocks, and Vision Exchange production remain **NO-GO**. The passing
+independent r2/r5 reviews remain design evidence, not implementation approval.
 
 See [ADR 0016](DECISIONS/0016_strict_parent_relative_height.md) and the
 [r2 independent review closeout](exchange/VISION_STRICT_HEIGHT_V1_6_R2_REVIEW_CLOSEOUT.md).
@@ -346,6 +364,9 @@ The exact independent approval is recorded in the
 [r5 independent disposition](exchange/VISION_STRICT_HEIGHT_V1_6_R5_INDEPENDENT_REVIEW_DISPOSITION.md).
 The binding owner disposition is recorded in the
 [r5 post-review owner acceptance](exchange/VISION_STRICT_HEIGHT_V1_6_R5_POST_REVIEW_OWNER_ACCEPTANCE.md).
+The bounded authorization, local commits, validation, stop condition, and next
+review requirements are recorded in the
+[implementation status R1](exchange/VISION_STRICT_HEIGHT_V1_6_IMPLEMENTATION_STATUS_R1.md).
 The census evidence, owner testimony, completed signature threshold, and
 remaining downstream boundaries are recorded in the
 [census execution status](exchange/VISION_STRICT_HEIGHT_V1_6_CENSUS_EXECUTION_STATUS.md)
