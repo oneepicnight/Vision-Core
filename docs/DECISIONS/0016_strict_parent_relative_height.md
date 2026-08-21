@@ -1,11 +1,12 @@
 # 0016: Strict Parent-Relative Block Height
 
-- Status: Proposed — independently approved for post-review owner acceptance;
-  owner disposition pending
+- Status: Accepted at r2 for design governance; r3 corrections pending fresh
+  independent review; implementation unauthorized
 - Prior owner disposition: accepted for independent review at `ddb5c8e`
 - Independent review result: r2 **APPROVE DESIGN FOR POST-REVIEW OWNER
   ACCEPTANCE**; earlier reviews failed
 - Revision: v1.6-r2 independently reviewed at `06445a8`
+- Post-review owner disposition: r2 design accepted `2026-08-21`
 - Runtime/implementation authority: none
 - Scope: modern Vision-Core consensus design
 - Supersedes: proposed ADR 0015 for modern Vision-Core activation design
@@ -74,9 +75,10 @@ migration and mechanical downgrade at design level, but its independent
 re-review returned **REVISE AND RE-REVIEW** because the exhaustive incident
 graph omitted halt/recovery from `STAGED` and `PARTIAL_LAUNCH`. The r2 revision
 received independent approval for post-review owner acceptance at the exact
-commit and tree recorded below. The external census must still pass before the
-owner may record a new disposition. Independent approval is not owner
-acceptance and does not grant implementation authority.
+commit and tree recorded below. The external census subsequently passed its
+complete signed threshold, and the owner accepted that exact r2 design on
+`2026-08-21`. Neither independent approval nor owner design acceptance grants
+implementation authority.
 
 | Independent r2 review object | Value |
 | --- | --- |
@@ -90,6 +92,18 @@ acceptance and does not grant implementation authority.
 The review also leaves `SH16-R2-013` MEDIUM and `SH16-R2-014` through
 `SH16-R2-016` LOW open for correction before implementation authorization.
 Any normative correction creates a new exact review object.
+
+## Post-review owner disposition
+
+The repository owner accepted the exact r2 commit/tree after `SH16-005` closed.
+The binding disposition and retained NO-GO boundaries are recorded in
+`VISION_STRICT_HEIGHT_V1_6_R2_POST_REVIEW_OWNER_ACCEPTANCE.md`.
+
+The owner then authorized correction of `SH16-R2-013` through
+`SH16-R2-016`. Those corrections are an r3 candidate, not a rewrite of the
+accepted r2 object. The r3 owner model passes 50/50, but fresh independent r3
+review and a later owner disposition remain required before implementation can
+be considered.
 
 ## Retained rule baseline
 
@@ -218,14 +232,13 @@ weight.
 
 ## Decisions and evidence still required before implementation
 
-1. Preserve the passing independent r2 review and resolve its remaining
-   pre-implementation MEDIUM and LOW findings without rewriting reviewed
-   evidence.
-2. Accept or revise the proposed protocol `5`, consensus version `4`, ruleset,
-   schema, and maximum-height identities.
-3. Complete the signed network/database census before post-review owner
-   acceptance, repeat it at implementation/release freeze, and stop on any
-   possible or unexplained post-genesis production Core lineage.
+1. Preserve the accepted r2 object and obtain fresh independent review of the
+   r3 MEDIUM/LOW corrections without rewriting reviewed evidence.
+2. Preserve the owner-accepted protocol `5`, consensus version `4`, ruleset,
+   schema, and maximum-height identities; any revision requires a new review.
+3. Preserve the completed signed census, repeat it at implementation/release
+   freeze, and stop on any possible or unexplained post-genesis production Core
+   lineage.
 4. Keep legacy Vision Node testnet import excluded; any later import is a
    separately designed and authorized product.
 5. Approve database schema, preflight, backup, reindex, downgrade, and incident
@@ -241,16 +254,16 @@ weight.
 | --- | --- |
 | Prior design review at `ddb5c8e` | **FAIL — REVISE AND RE-REVIEW** |
 | v1.6-r1 corrected design | **FAIL — REVISE AND RE-REVIEW** |
-| v1.6-r2 corrected design | **INDEPENDENTLY APPROVED FOR POST-REVIEW OWNER ACCEPTANCE** |
+| v1.6-r2 corrected design | **INDEPENDENTLY APPROVED AND OWNER-ACCEPTED; DESIGN ONLY** |
 | Exact parent-relative rule | **RETAINED; CONCEPT VALIDATED BY REVIEW** |
 | Modern lineage compatibility | **GO, conditional on no production post-genesis history** |
-| Protocol epoch separation | **PROTOCOL 5 PASSED DESIGN RE-REVIEW; OWNER ACCEPTANCE PENDING** |
+| Protocol epoch separation | **PROTOCOL 5 PASSED DESIGN RE-REVIEW AND OWNER ACCEPTANCE** |
 | Checkpoint finality | **NOT PART OF THE CORRECTED DESIGN** |
 | Legacy testnet import | **EXCLUDED** |
 | Independent r2 re-review | **PASS — APPROVE DESIGN FOR POST-REVIEW OWNER ACCEPTANCE** |
-| Signed network/database census | **LOCAL DISCOVERY COMPLETE; EXTERNAL SCOPE AND SIGNATURES PENDING; NOT WAIVED** |
-| Post-review owner acceptance | **PENDING / BLOCKED BY CENSUS** |
-| Remaining MEDIUM/LOW corrections | **REQUIRED BEFORE IMPLEMENTATION AUTHORIZATION** |
+| Signed network/database census | **COMPLETE SIGNATURE THRESHOLD VERIFIED; `SH16-005` CLOSED, NOT WAIVED** |
+| Post-review owner acceptance | **COMPLETE FOR EXACT R2 DESIGN; IMPLEMENTATION NOT AUTHORIZED** |
+| R3 MEDIUM/LOW corrections | **CORRECTED IN CANDIDATE; FRESH INDEPENDENT REVIEW PENDING** |
 | Consensus implementation | **NO-GO** |
 | Merge to release Core | **NO-GO** |
 | Deployment | **NO-GO** |
@@ -270,6 +283,12 @@ weight.
 - [v1.6-r2 downgrade prevention](../exchange/VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R2.md)
 - [v1.6-r2 incident runbook](../exchange/VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R2.md)
 - [v1.6-r2 review response](../exchange/VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R2.md)
+- [v1.6-r2 post-review owner acceptance](../exchange/VISION_STRICT_HEIGHT_V1_6_R2_POST_REVIEW_OWNER_ACCEPTANCE.md)
+- [v1.6-r3 review response](../exchange/VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R3.md)
+- [v1.6-r3 independent re-review package](../exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R3.md)
+- [v1.6-r3 downgrade prevention](../exchange/VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R3.md)
+- [v1.6-r3 incident runbook](../exchange/VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R3.md)
+- [v1.6-r3 rollout/recovery plan](../exchange/VISION_STRICT_HEIGHT_V1_6_ROLLOUT_RECOVERY_PLAN_R3.md)
 - [v1.6-r1 network/database census attestation](../exchange/VISION_STRICT_HEIGHT_V1_6_NETWORK_CENSUS_ATTESTATION_R1.md)
 - [initial independent review report](../exchange/review/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_REPORT.md)
 - [r1 independent re-review report](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R1_INDEPENDENT_REREVIEW_REPORT.md)
@@ -277,5 +296,8 @@ weight.
 - [r2 independent findings](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R2_REREVIEW_FINDINGS.md)
 - [r2 independent review closeout](../exchange/VISION_STRICT_HEIGHT_V1_6_R2_REVIEW_CLOSEOUT.md)
 - [census execution status](../exchange/VISION_STRICT_HEIGHT_V1_6_CENSUS_EXECUTION_STATUS.md)
+- [census signature-gate closeout](../exchange/VISION_STRICT_HEIGHT_V1_6_CENSUS_SIGNATURE_GATE_CLOSEOUT.md)
 - [r2 owner model evidence](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R2_OWNER_MODEL_EVIDENCE.md)
+- [r3 owner model evidence](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R3_OWNER_MODEL_EVIDENCE.md)
+- [r3 reviewed-input SHA-256 manifest](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R3_REVIEW_INPUT_SHA256.txt)
 - [Consensus Boundaries](../CONSENSUS_BOUNDARIES.md)
