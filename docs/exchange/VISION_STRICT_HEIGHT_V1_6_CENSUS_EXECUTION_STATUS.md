@@ -2,7 +2,7 @@
 
 ## Disposition
 
-**INDEPENDENTLY APPROVED FOR OWNER SIGNING; SIGNATURES PENDING.**
+**COMPLETE SIGNATURE THRESHOLD VERIFIED; `SH16-005` CLOSED, NOT WAIVED.**
 
 The read-only local discovery and sole-owner/operator testimony now account for
 the known Vision software, databases, source repositories, historical public
@@ -13,13 +13,18 @@ value; and the wallet never acquired send capability.
 This resolves the prior operator-roster and unknown-classification questions as
 testimony. Independent review of census commit `acb6195` reproduced 39 checks
 with zero failure and accepted the unmounted USB as an explicit non-blocking
-limitation. It does not close `SH16-005`: the owner key ID, operator signature,
-repository-owner census signature, and independent reviewer signature remain
-absent.
+limitation. The dedicated release-authority public key is registered, and the
+operator and repository-owner signatures verify. A distinct independent
+reviewer reproduced the final signature checks at 32/32 and the prior census
+evidence at 39/39, issued an approval disposition, and added a valid detached
+Ed25519 reviewer signature. Owner-controlled import verification reproduced
+the overlay manifest, reviewer signature, and unchanged owner-signed record.
+`SH16-005` is therefore closed without weakening or waiver.
 
-This package does not authorize owner acceptance, implementation, migration,
-merge, release, deployment, VIS timelocks, wallet exposure, or Vision Exchange
-production.
+This package did not itself authorize owner acceptance. A later separate owner
+disposition accepted the exact r2 design. Neither action authorizes
+implementation, migration, merge, release, deployment, VIS timelocks, wallet
+exposure, or Vision Exchange production.
 
 ## Exact context
 
@@ -35,6 +40,13 @@ production.
 | Owner/operator roster | one: `repository-owner-primary` |
 | Database engines invoked | 0 |
 | Runtime/Cargo/database mutations | none |
+| Owner-signing worktree base | `3647c468a56490b96c614331eef2be9eb0a04827` |
+| Registered release-authority key ID | `1c8d80fab64c62b3be40406f139f0be065eabbc5328daeca9da8076072759528` |
+| Canonical census digest | `a098d91db7d8555f31dcc9b08968a2e10d9f509b77e6bcd8ece145d87a891f6d` |
+| Final owner-signed record SHA-256 | `1ff8035b0e14bcb58db653f833073b5c51515ec5429ab2fa5cdae2654a282546` |
+| Independent reviewer key ID | `ae0e91c9e076eca72196da867b7dcc763ab5b1efa6476ddf1935ca0a4211295d` |
+| Reviewer-overlay manifest SHA-256 | `1691ff0905ff1f565e9782221d5b3a6b43719012e60fb750e8cd693d6f3f5e97` |
+| Census signature-gate close time | `2026-08-21T14:29:05Z` |
 
 ## Local host discovery
 
@@ -130,21 +142,14 @@ reviewer-supplied hashes. JSON in the census evidence directory is now governed
 by a scoped `text eol=lf` Git attribute. Every signer must still compare the
 exact bytes to the frozen SHA-256 before signing.
 
-## Remaining closure sequence
+## Completed closure sequence
 
-1. Use only the canonical LF operator response whose SHA-256 is
-   `e5a6e9e07e7ab048f2ec4da8457e4bcab41ab6f4202e4981d2be7571af212549`.
-2. Register the owner's Ed25519 public key and stable key ID through the
-   approved key-registration channel; never store the private key here.
-3. Obtain the owner's detached operator signature over the frozen response
-   hash.
-4. Assemble the canonical census digest and obtain the repository-owner
-   signature.
-5. Return the exact signed bytes and verification transcript to the independent
-   reviewer for signature verification and the required reviewer signature.
-6. Close the census only if every signature verifies. Otherwise preserve
-   `NO-GO` and record the failure. Follow
-   `VISION_STRICT_HEIGHT_V1_6_CENSUS_SIGNING_HANDOFF.md`.
+The canonical operator response, key registration, detached owner signatures,
+domain-separated census digest, independent-review disposition/signature, and
+owner-controlled import verification are complete. The immutable owner-signed
+record remains unchanged. The exact closure evidence is recorded in
+`VISION_STRICT_HEIGHT_V1_6_CENSUS_SIGNATURE_GATE_CLOSEOUT.md` and the imported
+reviewer overlay.
 
 ## Current gate
 
@@ -157,9 +162,10 @@ exact bytes to the frozen SHA-256 before signing.
 | Unknown item resolution | **RESOLVED BY OWNER TESTIMONY** |
 | Independent evidence review | **39/39 PASS** |
 | Offline USB enumeration/hash | **NOT PERFORMED; ACCEPTED NON-BLOCKING LIMITATION** |
-| Owner/operator signatures | **PENDING** |
-| Independent reviewer signature | **PENDING** |
-| `SH16-005` | **OPEN; NOT WAIVED** |
-| Post-review owner acceptance | **BLOCKED** |
+| Owner/operator signature | **COMPLETE; VERIFIED** |
+| Repository-owner census signature | **COMPLETE; VERIFIED** |
+| Independent reviewer signature | **COMPLETE; VERIFIED** |
+| `SH16-005` | **CLOSED; COMPLETE THRESHOLD; NOT WAIVED** |
+| Post-review owner acceptance | **COMPLETE FOR EXACT R2 DESIGN; SEPARATE RECORD** |
 | Consensus implementation | **NO-GO** |
 | Vision Exchange production | **NO-GO** |

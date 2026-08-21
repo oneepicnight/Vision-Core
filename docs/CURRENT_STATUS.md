@@ -2,7 +2,7 @@
 
 ## Status Date
 
-2026-08-15, America/New_York.
+2026-08-21, America/New_York.
 
 This file distinguishes the immutable v1.0.4 release tag from the current
 authoritative `main` development baseline. They must not be conflated.
@@ -276,7 +276,7 @@ pre-open/post-open database-check ordering and the directive-channel threshold,
 and prescribes raw Git/export hashing to avoid checkout-EOL ambiguity. The
 independent r2 re-review approved the exact design at `06445a8` for post-review
 owner acceptance with 64/64 independent model vectors passing and no open
-Critical or High finding. This is not owner acceptance. The signed census
+Critical or High finding. The signed census
 has advanced through read-only local inventory and owner classification: 4,110 Core-style database
 directories, 45 legacy database files, and 248 binaries were enumerated and
 hashed without opening a database; no strict store or active node listener was
@@ -285,15 +285,22 @@ that every known chain was development, test, qualification, or soak material,
 none represented real user value, and the wallet never had send capability.
 The one offline USB legacy copy remains unmounted and unhashed. Independent
 census review reproduced 39/39 checks and accepted that limitation as explicit
-and non-blocking. Owner/operator, repository-owner, and independent-reviewer
-signatures remain pending and not waived, so post-review owner acceptance is
-**PENDING / BLOCKED BY CENSUS**.
+and non-blocking. Owner/operator and repository-owner signatures verify. A
+fresh independent reviewer reproduced 32/32 final-signature checks and the
+39/39 census checks, supplied a valid reviewer signature, and recommended
+closure. Owner-controlled import verification passed, so `SH16-005` is
+**CLOSED — COMPLETE THRESHOLD; NOT WAIVED**. The owner then accepted the exact
+r2 design for design governance. That acceptance does not authorize
+implementation.
 
-One MEDIUM startup evidence-copy destination/lifecycle contract and three LOW
-documentation/evidence corrections remain open before implementation
-authorization. They do not reopen the independent design approval, but they
-are not waived and any normative correction must be reviewed as a new exact
-object.
+The owner subsequently authorized an r3 correction candidate for the remaining
+MEDIUM startup evidence-copy contract and three LOW documentation/evidence
+findings. The immutable review object is commit
+`8dcea05860902dbcf7dd8eed11ce8dbedc183e8e`, tree
+`9eb9c49c771ddd81d49f99b7eccf7ccb70bdfc10`. The r3 owner model passes
+50/50. The findings are corrected in the candidate but remain open pending
+fresh independent r3 review and a later owner disposition. The accepted r2
+evidence remains unchanged.
 
 Core implementation, migration, release-Core merge, deployment, VIS timelocks,
 and Vision Exchange production remain **NO-GO**. The passing independent r2
@@ -301,8 +308,14 @@ review is design evidence, not implementation authority.
 
 See [ADR 0016](DECISIONS/0016_strict_parent_relative_height.md) and the
 [r2 independent review closeout](exchange/VISION_STRICT_HEIGHT_V1_6_R2_REVIEW_CLOSEOUT.md).
-The census evidence, owner testimony, and remaining signature/review inputs are recorded in the
-[census execution status](exchange/VISION_STRICT_HEIGHT_V1_6_CENSUS_EXECUTION_STATUS.md).
+The exact r2 owner disposition is in the
+[post-review owner acceptance](exchange/VISION_STRICT_HEIGHT_V1_6_R2_POST_REVIEW_OWNER_ACCEPTANCE.md),
+and the proposed corrections are in the
+[r3 review response](exchange/VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R3.md).
+The census evidence, owner testimony, completed signature threshold, and
+remaining downstream boundaries are recorded in the
+[census execution status](exchange/VISION_STRICT_HEIGHT_V1_6_CENSUS_EXECUTION_STATUS.md)
+and [signature-gate closeout](exchange/VISION_STRICT_HEIGHT_V1_6_CENSUS_SIGNATURE_GATE_CLOSEOUT.md).
 
 ## Current Work: Distributed-Network Validation
 

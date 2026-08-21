@@ -1,9 +1,11 @@
-# Vision Exchange / Vision-Core Strict Height v1.6-r2 Design Track
+# Vision Exchange / Vision-Core Strict Height v1.6-r3 Design Track
 
-- Status: r2 independently approved; census independently approved for owner
-  signing, all census signatures still pending
-- Date: 2026-08-15, America/New_York
+- Status: exact r2 design owner-accepted; r3 MEDIUM/LOW corrections proposed
+  for fresh independent review; census gate closed without waiver
+- Date: 2026-08-21, America/New_York
 - Strict-height revision branch: `design/vision-core-strict-height-v1-6-r2`
+- R3 correction commit: `8dcea05860902dbcf7dd8eed11ce8dbedc183e8e`
+- R3 correction tree: `9eb9c49c771ddd81d49f99b7eccf7ccb70bdfc10`
 - Baseline: Vision-Core `origin/main` at
   `890c98a02c7147e166805fe52002d22d1fcd81f9`
 - Vision Exchange concept: **GO**
@@ -18,9 +20,9 @@
 - Height activation design: **GO for owner and independent review**
 - Height-dependent VIS implementation: **NO-GO**
 - Authoritative lineage investigation: **RESOLVED — separate obsolete testnets**
-- Strict parent-relative height design: **REVISED AFTER BLOCKING REVIEW**
+- Strict parent-relative height design: **R2 OWNER-ACCEPTED; R3 CORRECTIONS PENDING REVIEW**
 - Independent adversarial re-review: **PASS — APPROVE DESIGN FOR POST-REVIEW OWNER ACCEPTANCE**
-- Post-review owner acceptance: **PENDING / BLOCKED BY CENSUS**
+- Post-review owner acceptance: **COMPLETE FOR EXACT R2 DESIGN**
 - Strict-height consensus implementation: **NO-GO**
 
 This track begins the Vision Exchange v1 architecture without modifying or
@@ -70,20 +72,32 @@ The proposed first proof pair is VIS/BTC.
 - [Strict-height network/database census v1.6-r1](VISION_STRICT_HEIGHT_V1_6_NETWORK_CENSUS_ATTESTATION_R1.md)
 - [Strict-height review response v1.6-r1](VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R1.md)
 - [Strict-height review response v1.6-r2](VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R2.md)
+- [Strict-height post-review owner acceptance v1.6-r2](VISION_STRICT_HEIGHT_V1_6_R2_POST_REVIEW_OWNER_ACCEPTANCE.md)
+- [Strict-height review response v1.6-r3](VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R3.md)
 - [Strict-height independent re-review package v1.6-r2](VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R2.md)
+- [Strict-height independent re-review package v1.6-r3](VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R3.md)
+- [Strict-height downgrade prevention v1.6-r3](VISION_STRICT_HEIGHT_V1_6_DOWNGRADE_PREVENTION_R3.md)
+- [Strict-height incident response runbook v1.6-r3](VISION_STRICT_HEIGHT_V1_6_INCIDENT_RESPONSE_RUNBOOK_R3.md)
+- [Strict-height rollout/recovery plan v1.6-r3](VISION_STRICT_HEIGHT_V1_6_ROLLOUT_RECOVERY_PLAN_R3.md)
 - [Strict-height independent review closeout v1.6-r2](VISION_STRICT_HEIGHT_V1_6_R2_REVIEW_CLOSEOUT.md)
 - [Strict-height census execution status](VISION_STRICT_HEIGHT_V1_6_CENSUS_EXECUTION_STATUS.md)
 - [Strict-height census owner/operator worksheet](VISION_STRICT_HEIGHT_V1_6_CENSUS_OWNER_WORKSHEET.md)
 - [Strict-height owner/operator testimony](VISION_STRICT_HEIGHT_V1_6_OWNER_OPERATOR_TESTIMONY.md)
 - [Strict-height census independent-review instructions](VISION_STRICT_HEIGHT_V1_6_CENSUS_INDEPENDENT_REVIEW_INSTRUCTIONS.md)
 - [Strict-height census owner-signing handoff](VISION_STRICT_HEIGHT_V1_6_CENSUS_SIGNING_HANDOFF.md)
+- [Strict-height census signature-gate closeout](VISION_STRICT_HEIGHT_V1_6_CENSUS_SIGNATURE_GATE_CLOSEOUT.md)
 - [Strict-height census independent-review report](review/VISION_STRICT_HEIGHT_V1_6_CENSUS_INDEPENDENT_REVIEW_REPORT.md)
 - [Strict-height census review findings](review/VISION_STRICT_HEIGHT_V1_6_CENSUS_REVIEW_FINDINGS.md)
 - [Strict-height census verification evidence](review/VISION_STRICT_HEIGHT_V1_6_CENSUS_INDEPENDENT_VERIFICATION_EVIDENCE.md)
+- [Strict-height final signature review instructions](review/VISION_STRICT_HEIGHT_V1_6_FINAL_SIGNATURE_REVIEW_INSTRUCTIONS.md)
+- [Strict-height final signature read-only verifier](review/VISION_STRICT_HEIGHT_V1_6_FINAL_SIGNATURES_INDEPENDENT_VERIFICATION.py)
 - [Initial independent review report](review/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_REPORT.md)
 - [R1 independent re-review report](review/VISION_STRICT_HEIGHT_V1_6_R1_INDEPENDENT_REREVIEW_REPORT.md)
 - [R2 owner design-model evidence](review/VISION_STRICT_HEIGHT_V1_6_R2_OWNER_MODEL_EVIDENCE.md)
 - [R2 owner design model](review/strict_height_r2_design_conformance_model.ps1)
+- [R3 owner design-model evidence](review/VISION_STRICT_HEIGHT_V1_6_R3_OWNER_MODEL_EVIDENCE.md)
+- [R3 owner design model](review/strict_height_r3_design_conformance_model.ps1)
+- [R3 reviewed-input SHA-256 manifest](review/VISION_STRICT_HEIGHT_V1_6_R3_REVIEW_INPUT_SHA256.txt)
 - [R2 independent re-review report](review/VISION_STRICT_HEIGHT_V1_6_R2_INDEPENDENT_REREVIEW_REPORT.md)
 - [R2 independent findings](review/VISION_STRICT_HEIGHT_V1_6_R2_REREVIEW_FINDINGS.md)
 - [R2 independent model evidence](review/VISION_STRICT_HEIGHT_V1_6_R2_INDEPENDENT_MODEL_EVIDENCE.md)
@@ -125,13 +139,17 @@ review approved the exact design at
 `06445a8` for post-review owner acceptance with 64/64 independent vectors and
 zero open Critical or High findings. Read-only local discovery and sole-owner
 testimony now classify every known database as non-value-bearing development,
-test, qualification, or soak material. The response remains unsigned, its
-offline USB limitation was independently accepted as non-blocking, and all 39
-review checks passed. Key registration and the owner/operator, repository-owner,
-and independent-reviewer signatures remain pending. The census is therefore
-not closed or waived, and owner acceptance remains blocked. One MEDIUM startup
-evidence-copy contract and three LOW evidence/documentation corrections remain
-required before implementation authorization. Consensus code, migration,
+test, qualification, or soak material. The frozen response and census now have
+verified owner/operator and repository-owner signatures, while the offline USB
+limitation remains exactly as independently accepted and all 39 evidence-review
+checks remain passed. A fresh independent reviewer reproduced the final
+signature checks at 32/32 and the census evidence at 39/39, added a valid
+detached reviewer signature, and recommended closure. Owner-controlled import
+verification passed, so `SH16-005` is closed without waiver. The owner accepted
+the exact r2 design, then authorized an r3 correction candidate for the
+remaining MEDIUM startup evidence-copy contract and three LOW findings. The r3
+owner model passes 50/50, but fresh independent review and a later r3 owner
+disposition remain required before implementation authorization. Consensus code, migration,
 protocol changes, height-dependent assets, and production Exchange remain
 **NO-GO**.
 
