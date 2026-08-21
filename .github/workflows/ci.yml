@@ -61,6 +61,29 @@ jobs:
       - name: Verify repository formatting
         run: cargo fmt --all -- --check
 
+  strict-cross-platform:
+    name: Strict-height vectors (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install declared Rust toolchain
+        run: rustup show active-toolchain
+
+      - name: Cache Cargo build data
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run production and independent strict-height models
+        run: cargo test --locked strict_height -- --test-threads=1
+
+      - name: Run strict control and protocol partition tests
+        run: cargo test --locked strict:: -- --test-threads=1 && cargo test --locked p2p::protocol::tests -- --test-threads=1
+
   clippy-debt:
     name: Clippy baseline report (non-blocking)
     runs-on: windows-latest

@@ -1,0 +1,13 @@
+[
+  {"id":"HGT-001","parent_height":0,"candidate_height":1,"expected":"Accept"},
+  {"id":"HGT-002","parent_height":0,"candidate_height":2,"expected":"InvalidParentRelativeHeight"},
+  {"id":"HGT-003","parent_height":0,"candidate_height":100,"expected":"InvalidParentRelativeHeight"},
+  {"id":"HGT-004","parent_height":1,"candidate_height":1,"expected":"InvalidParentRelativeHeight"},
+  {"id":"HGT-005","parent_height":2,"candidate_height":1,"expected":"InvalidParentRelativeHeight"},
+  {"id":"HGT-006","parent_height":42,"candidate_height":43,"expected":"Accept"},
+  {"id":"HGT-012","parent_height":18446744073709551615,"candidate_height":0,"expected":"InvalidParentHeightOverflow"},
+  {"id":"HGT-013","parent_height":269107198,"candidate_height":269107199,"expected":"Accept"},
+  {"id":"HGT-014-A","parent_height":269107199,"candidate_height":269107200,"expected":"TerminalHeightReached"},
+  {"id":"HGT-014-B","parent_height":269107199,"candidate_height":0,"expected":"TerminalHeightReached"},
+  {"id":"HGT-015","parent_height":1,"candidate_height":269107200,"expected":"TerminalHeightReached"}
+]
