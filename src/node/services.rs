@@ -211,6 +211,15 @@ pub async fn start_services(
                         miner_manager.build_candidate_for_tip(&chain_guard, &miner_addr, txs)
                     };
 
+                    let maybe_job = match maybe_job {
+                        Ok(job) => job,
+                        Err(error) => {
+                            miner_manager.clear_job();
+                            tracing::info!("[MINER] candidate construction stopped: {}", error);
+                            continue;
+                        }
+                    };
+
                     let Some(job) = maybe_job else {
                         continue;
                     };

@@ -25,11 +25,30 @@ pub const NODE_VERSION: &str = concat!("v", env!("CARGO_PKG_VERSION"));
 ///
 /// Version 4 gates the v1.0.3 Alpha/Testnet fork-choice semantics. It is not
 /// compatible with v1.0.2 peers, which may reject deep higher-work reorgs.
-pub const PROTOCOL_VERSION: u32 = 4;
+pub const PROTOCOL_VERSION: u32 = 5;
 
 /// [CONSENSUS] Fork-choice/consensus compatibility version advertised through
 /// the P2P protocol version for v1.0.3.
-pub const CONSENSUS_VERSION: u32 = 3;
+pub const CONSENSUS_VERSION: u32 = 4;
+
+/// [CONSENSUS] Stable identifier for the strict parent-relative-height rules.
+pub const CONSENSUS_RULESET_ID: &str = "vision-mainnet-consensus-v4-strict-height-v1";
+
+/// [CONSENSUS] Strict database format identity.
+pub const STRICT_DATABASE_MAGIC: &str = "VISION-STRICT-CHAIN";
+
+/// [CONSENSUS] Strict database schema version paired with protocol 5.
+pub const STRICT_DATABASE_SCHEMA: u32 = 2;
+
+/// [CONSENSUS] Offline migration protocol identity. The runtime never performs
+/// migration automatically.
+pub const STRICT_MIGRATION_PROTOCOL: &str = "vision-strict-migration-v1";
+
+/// [CONSENSUS] Last valid block height for the strict ruleset.
+///
+/// This is `HALVING_INTERVAL * 128 - 1`, keeping the reward shift in
+/// `0..=127` and the height within the 32-bit `usize` range.
+pub const MAX_BLOCK_HEIGHT: u64 = 269_107_199;
 
 /// [CONSENSUS] Block-header encoding scheme version. Embedded as the first 4
 /// bytes of every `BlockHeader::canonical_bytes()` call and therefore part of

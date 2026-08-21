@@ -22,6 +22,7 @@ use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::chain::state_root::compute_state_root;
+use crate::chain::strict_height::validate_child_height;
 use crate::chain::ChainState;
 use crate::config::constants::*;
 use crate::miner::block_reward;
@@ -287,7 +288,10 @@ fn wall_clock_secs() -> u64 {
 /// store. Returns `None` if the hash is not known.
 fn resolve_block(g: &ChainState, hash: &str) -> Option<Block> {
     if let Some(&height) = g.canon_index.get(hash) {
-        return g.blocks.get(height as usize).cloned();
+        return usize::try_from(height)
+            .ok()
+            .and_then(|index| g.blocks.get(index))
+            .cloned();
     }
     g.side_blocks.get(hash).cloned()
 }
@@ -489,8 +493,6 @@ pub fn apply_block(g: &mut ChainState, blk: &Block, source_peer: Option<&str>) -
         .get(parent_hash.as_str())
         .copied()
         .unwrap_or(0);
-    let candidate_cw = parent_cw + blk.header.difficulty as u128;
-
     if !parent_in_canon && !parent_in_side {
         // Parent unknown — stash in orphan pool for future promotion.
         crate::chain::orphan::add_orphan(g, blk.clone(), source_peer.unwrap_or("anon"));
@@ -499,6 +501,20 @@ pub fn apply_block(g: &mut ChainState, blk: &Block, source_peer: Option<&str>) -
 
     // Materialise the parent block for timestamp validation.
     let parent_blk = resolve_block(g, &parent_hash).expect("parent confirmed present above");
+
+    // Strict height is the first known-parent rule. No timestamp, difficulty,
+    // PoW, reward, state, cumulative-work, index, or persistence work may
+    // precede it.
+    if let Err(error) =
+        validate_child_height(&parent_hash, parent_blk.header.number, blk.header.number)
+    {
+        return AcceptResult::Rejected(error.to_string());
+    }
+
+    let candidate_cw = match parent_cw.checked_add(blk.header.difficulty as u128) {
+        Some(work) => work,
+        None => return AcceptResult::Rejected("cumulative work overflow".into()),
+    };
 
     // ── Stage 3 — Timestamp validation ───────────────────────────────────────
 
@@ -756,7 +772,7 @@ pub mod tests_helpers {
 mod tests {
     use super::tests_helpers::make_test_block;
     use super::*;
-    use crate::chain::storage::load_height_index;
+    use crate::chain::storage::{load_block, load_height_index};
     use crate::config::constants::{DIFFICULTY_FLOOR, LWMA_MIN_INTERVAL_SECS, TARGET_BLOCK_TIME};
     use crate::genesis;
     use crate::pow::visionx::historical_block_digest;
@@ -923,6 +939,67 @@ mod tests {
         assert_eq!(r1, AcceptResult::CanonExtension { height: 1 });
         assert_eq!(g.blocks.len(), 2);
         assert_eq!(g.tip_hash(), b1.hash());
+    }
+
+    #[test]
+    fn strict_height_rejects_gap_without_persistence_or_memory_residue() {
+        let mut g = temp_state();
+        let gen = genesis::genesis_block();
+        assert_eq!(
+            apply_block(&mut g, &gen, None),
+            AcceptResult::CanonExtension { height: 0 }
+        );
+        let before_blocks = g.blocks.len();
+        let before_side = g.side_blocks.len();
+        let before_tip = g.tip_hash();
+
+        let malformed = make_block(
+            gen.hash(),
+            2,
+            gen.header.timestamp + TARGET_BLOCK_TIME,
+            0xA1,
+        );
+        let result = apply_block(&mut g, &malformed, None);
+
+        assert!(matches!(
+            result,
+            AcceptResult::Rejected(ref reason)
+                if reason.contains("InvalidParentRelativeHeight")
+                    && reason.contains("parent_height=0")
+                    && reason.contains("candidate_height=2")
+                    && reason.contains("expected_height=1")
+        ));
+        assert_eq!(g.blocks.len(), before_blocks);
+        assert_eq!(g.side_blocks.len(), before_side);
+        assert_eq!(g.tip_hash(), before_tip);
+        assert!(load_height_index(&g, 2).unwrap().is_none());
+        assert!(load_block(&g, malformed.hash()).unwrap().is_none());
+    }
+
+    #[test]
+    fn strict_height_rejects_duplicate_asserted_height_on_known_parent() {
+        let mut g = temp_state();
+        let gen = genesis::genesis_block();
+        apply_block(&mut g, &gen, None);
+        let b1 = make_block(
+            gen.hash(),
+            1,
+            gen.header.timestamp + TARGET_BLOCK_TIME,
+            0xA2,
+        );
+        assert_eq!(
+            apply_block(&mut g, &b1, None),
+            AcceptResult::CanonExtension { height: 1 }
+        );
+        let malformed = make_block(b1.hash(), 1, b1.header.timestamp + TARGET_BLOCK_TIME, 0xA3);
+
+        assert!(matches!(
+            apply_block(&mut g, &malformed, None),
+            AcceptResult::Rejected(ref reason)
+                if reason.contains("InvalidParentRelativeHeight")
+        ));
+        assert_eq!(g.current_height(), 1);
+        assert!(load_block(&g, malformed.hash()).unwrap().is_none());
     }
 
     #[test]

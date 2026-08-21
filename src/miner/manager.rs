@@ -1,5 +1,6 @@
 use crate::chain::accept::{apply_block, apply_coinbase_reward, AcceptResult};
 use crate::chain::state_root::compute_state_root;
+use crate::chain::strict_height::StrictHeightError;
 use crate::chain::ChainState;
 use crate::miner::job::{build_candidate_with_params, MiningJob};
 use crate::pow::visionx::VisionXParams;
@@ -151,8 +152,10 @@ impl MinerManager {
         g: &ChainState,
         miner_addr: &str,
         mempool_txs: Vec<Tx>,
-    ) -> Option<MiningJob> {
-        let tip = g.blocks.last()?;
+    ) -> Result<Option<MiningJob>, StrictHeightError> {
+        let Some(tip) = g.blocks.last() else {
+            return Ok(None);
+        };
         let now = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap_or_default()
@@ -181,17 +184,24 @@ impl MinerManager {
             &window,
             now,
             self.params,
-        );
+        )?;
 
         let mut state =
             TxExecutionState::from_balances_and_nonces(g.balances.clone(), g.nonces.clone());
         for tx in job.txs.iter().skip(1) {
-            simulate_tx_execution(&mut state, tx).ok()?;
+            if simulate_tx_execution(&mut state, tx).is_err() {
+                return Ok(None);
+            }
         }
-        apply_coinbase_reward(&mut state, miner_addr, tip.header.number + 1).ok()?;
-        job.header_template.state_root = compute_state_root(&state.balances, &state.nonces).ok()?;
+        if apply_coinbase_reward(&mut state, miner_addr, job.header_template.number).is_err() {
+            return Ok(None);
+        }
+        let Ok(state_root) = compute_state_root(&state.balances, &state.nonces) else {
+            return Ok(None);
+        };
+        job.header_template.state_root = state_root;
         job.header_bytes = MiningJob::encode_header(&job.header_template);
-        Some(job)
+        Ok(Some(job))
     }
 }
 
@@ -237,6 +247,7 @@ mod tests {
         let g = seeded_state();
         let job = m
             .build_candidate_for_tip(&g, &"11".repeat(32), vec![])
+            .expect("height construction should succeed")
             .expect("should produce a job when chain has genesis");
         let job_id = job.job_id;
         m.build_job(job);
@@ -253,12 +264,14 @@ mod tests {
         let g = seeded_state();
         let first = m
             .build_candidate_for_tip(&g, &"12".repeat(32), vec![])
+            .unwrap()
             .unwrap();
         let first_id = first.job_id;
         m.build_job(first);
 
         let second = m
             .build_candidate_for_tip(&g, &"12".repeat(32), vec![])
+            .unwrap()
             .unwrap();
         let second_id = second.job_id;
         m.build_job(second);
@@ -279,7 +292,10 @@ mod tests {
     fn build_candidate_returns_none_when_no_tip() {
         let m = default_manager();
         let g = temp_state(); // empty — no genesis
-        assert!(m.build_candidate_for_tip(&g, "addr", vec![]).is_none());
+        assert!(m
+            .build_candidate_for_tip(&g, "addr", vec![])
+            .unwrap()
+            .is_none());
     }
 
     #[test]
@@ -288,6 +304,7 @@ mod tests {
         let g = seeded_state();
         let job = m
             .build_candidate_for_tip(&g, &"22".repeat(32), vec![])
+            .unwrap()
             .unwrap();
         let gen = genesis_block();
         assert_eq!(job.header_template.number, 1);
@@ -309,6 +326,7 @@ mod tests {
 
         let _job = m
             .build_candidate_for_tip(&g, &"22".repeat(32), vec![])
+            .unwrap()
             .unwrap();
 
         assert_eq!(g.balances, before_balances);

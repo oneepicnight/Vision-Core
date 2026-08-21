@@ -1,4 +1,6 @@
-use crate::config::constants::{CONSENSUS_VERSION, NETWORK_ID, NODE_VERSION, PROTOCOL_VERSION};
+use crate::config::constants::{
+    CONSENSUS_RULESET_ID, CONSENSUS_VERSION, NETWORK_ID, NODE_VERSION, PROTOCOL_VERSION,
+};
 use serde::{Deserialize, Serialize};
 
 // ─── Handshake ────────────────────────────────────────────────────────────────
@@ -113,7 +115,10 @@ impl HandshakeMessage {
             node_nonce,
             chain_height,
             network_id: NETWORK_ID.to_string(),
-            node_tag: format!("{}-consensus-v1.0.{}", NODE_VERSION, CONSENSUS_VERSION),
+            node_tag: format!(
+                "{}-consensus-v{}-{}",
+                NODE_VERSION, CONSENSUS_VERSION, CONSENSUS_RULESET_ID
+            ),
             econ_hash: ECON_HASH.to_string(),
             pow_params_hash: VISIONX_PARAMS.fingerprint(),
             advertised_ip: None,
@@ -247,7 +252,8 @@ mod tests {
     #[test]
     fn new_sets_consensus_version_in_node_tag() {
         let hs = our_hs(0, 1);
-        assert!(hs.node_tag.contains("consensus-v1.0.3"));
+        assert!(hs.node_tag.contains("consensus-v4"));
+        assert!(hs.node_tag.contains(CONSENSUS_RULESET_ID));
     }
     #[test]
     fn new_sets_correct_network_id() {

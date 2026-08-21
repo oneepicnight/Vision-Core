@@ -1,4 +1,4 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 
 use crate::chain::accept::apply_coinbase_reward;
 use crate::chain::state_root::compute_state_root;
@@ -25,8 +25,12 @@ pub struct ReorgRecovery {
 fn collect_new_segment(g: &ChainState, tip_hash: &str) -> Vec<Block> {
     let mut segment: Vec<Block> = Vec::new();
     let mut current = tip_hash.to_string();
+    let mut visited = HashSet::new();
 
     loop {
+        if !visited.insert(current.clone()) {
+            return Vec::new();
+        }
         if g.canon_index.contains_key(current.as_str()) {
             // `current` is already canonical -- it is the common ancestor.
             break;
@@ -74,6 +78,7 @@ enum SideStateReconstructionError {
         expected_parent: String,
         got_parent: String,
     },
+    StrictHeight(String),
     Execution(TxExecutionError),
     CoinbaseReward(String),
     StateRootConstructionFailed,
@@ -116,11 +121,13 @@ fn reconstruct_canonical_state_at_height(
 
 fn reconstruct_branch_state(
     ancestor_hash: &str,
+    ancestor_height: u64,
     ancestor_state: &TxExecutionState,
     branch: &[Block],
 ) -> Result<TxExecutionState, SideStateReconstructionError> {
     let mut state = ancestor_state.clone();
     let mut expected_parent = ancestor_hash.to_string();
+    let mut expected_parent_height = ancestor_height;
 
     for blk in branch {
         if blk.header.parent_hash != expected_parent {
@@ -129,6 +136,13 @@ fn reconstruct_branch_state(
                 got_parent: blk.header.parent_hash.clone(),
             });
         }
+
+        crate::chain::strict_height::validate_child_height(
+            &expected_parent,
+            expected_parent_height,
+            blk.header.number,
+        )
+        .map_err(|error| SideStateReconstructionError::StrictHeight(error.to_string()))?;
 
         for tx in blk.txs.iter().skip(1) {
             simulate_tx_execution(&mut state, tx)
@@ -150,6 +164,7 @@ fn reconstruct_branch_state(
         }
 
         expected_parent = blk.hash().to_string();
+        expected_parent_height = blk.header.number;
     }
 
     Ok(state)
@@ -193,16 +208,17 @@ pub fn try_reorg(g: &mut ChainState, new_tip: &Block) -> Option<ReorgRecovery> {
         }
     };
 
-    let replay_state = match reconstruct_branch_state(common_hash, &ancestor_state, &new_segment) {
-        Ok(state) => state,
-        Err(reason) => {
-            tracing::debug!(
-                "[REORG] aborted: branch replay validation failed: {:?}",
-                reason
-            );
-            return None;
-        }
-    };
+    let replay_state =
+        match reconstruct_branch_state(common_hash, common_height, &ancestor_state, &new_segment) {
+            Ok(state) => state,
+            Err(reason) => {
+                tracing::debug!(
+                    "[REORG] aborted: branch replay validation failed: {:?}",
+                    reason
+                );
+                return None;
+            }
+        };
 
     let computed_state_root = match compute_state_root(&replay_state.balances, &replay_state.nonces)
     {
@@ -253,7 +269,13 @@ pub fn try_reorg(g: &mut ChainState, new_tip: &Block) -> Option<ReorgRecovery> {
 
     for blk in &new_segment {
         let hash = blk.hash().to_string();
-        cw += blk.header.difficulty as u128;
+        cw = match cw.checked_add(blk.header.difficulty as u128) {
+            Some(work) => work,
+            None => {
+                tracing::debug!("[REORG] aborted: cumulative work overflow");
+                return None;
+            }
+        };
         new_canon_index.insert(hash.clone(), blk.header.number);
         new_side_blocks.remove(&hash);
         new_cumulative_work.insert(hash.clone(), cw);
@@ -302,7 +324,10 @@ pub fn cumulative_work(g: &ChainState, block_hash: &str) -> u128 {
     // Fallback: linear scan of canonical blocks.
     let mut sum = 0u128;
     for b in &g.blocks {
-        sum += b.header.difficulty as u128;
+        sum = match sum.checked_add(b.header.difficulty as u128) {
+            Some(work) => work,
+            None => return 0,
+        };
         if b.hash() == block_hash {
             return sum;
         }
@@ -580,6 +605,7 @@ mod tests {
 
         let reconstructed = reconstruct_branch_state(
             ancestor.hash(),
+            ancestor.header.number,
             &ancestor_state,
             &[branch_1.clone(), branch_2.clone()],
         )
@@ -659,13 +685,18 @@ mod tests {
 
         let reconstructed_1 = reconstruct_branch_state(
             ancestor.hash(),
+            ancestor.header.number,
             &ancestor_state,
             &[branch_1.clone(), branch_2.clone()],
         )
         .expect("reconstruction should succeed");
-        let reconstructed_2 =
-            reconstruct_branch_state(ancestor.hash(), &ancestor_state, &[branch_1, branch_2])
-                .expect("reconstruction should succeed");
+        let reconstructed_2 = reconstruct_branch_state(
+            ancestor.hash(),
+            ancestor.header.number,
+            &ancestor_state,
+            &[branch_1, branch_2],
+        )
+        .expect("reconstruction should succeed");
 
         assert_eq!(reconstructed_1, reconstructed_2);
     }
@@ -715,13 +746,18 @@ mod tests {
 
         let reconstructed_1 = reconstruct_branch_state(
             ancestor.hash(),
+            ancestor.header.number,
             &ancestor_state,
             &[branch_1.clone(), branch_2.clone()],
         )
         .expect("reconstruction should succeed");
-        let reconstructed_2 =
-            reconstruct_branch_state(ancestor.hash(), &ancestor_state, &[branch_1, branch_2])
-                .expect("reconstruction should succeed");
+        let reconstructed_2 = reconstruct_branch_state(
+            ancestor.hash(),
+            ancestor.header.number,
+            &ancestor_state,
+            &[branch_1, branch_2],
+        )
+        .expect("reconstruction should succeed");
 
         assert_eq!(reconstructed_1, reconstructed_2);
     }
@@ -771,8 +807,13 @@ mod tests {
             &branch_1_state.nonces,
         );
 
-        let _ = reconstruct_branch_state(ancestor.hash(), &ancestor_state, &[branch_1, branch_2])
-            .expect("reconstruction should succeed");
+        let _ = reconstruct_branch_state(
+            ancestor.hash(),
+            ancestor.header.number,
+            &ancestor_state,
+            &[branch_1, branch_2],
+        )
+        .expect("reconstruction should succeed");
 
         assert_eq!(g.balances, before_balances);
         assert_eq!(g.nonces, before_nonces);
@@ -813,7 +854,12 @@ mod tests {
             &g.nonces,
         );
 
-        let result = reconstruct_branch_state(ancestor.hash(), &ancestor_state, &[bad_branch]);
+        let result = reconstruct_branch_state(
+            ancestor.hash(),
+            ancestor.header.number,
+            &ancestor_state,
+            &[bad_branch],
+        );
 
         assert!(matches!(
             result,

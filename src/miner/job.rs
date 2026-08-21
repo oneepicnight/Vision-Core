@@ -1,3 +1,4 @@
+use crate::chain::strict_height::{next_child_height, StrictHeightError};
 use crate::config::constants::{BLOCK_TARGET_TXS, EMISSION_PER_BLOCK, HALVING_INTERVAL};
 use crate::pow::difficulty::{calculate_next_difficulty, difficulty_to_target};
 use crate::pow::historical_vpow::HISTORICAL_VPOW_NONCE_OFFSET;
@@ -109,7 +110,7 @@ pub fn build_candidate(
     extra_txs: Vec<Tx>,
     ancestor_window: &[Block],
     now_secs: u64,
-) -> MiningJob {
+) -> Result<MiningJob, StrictHeightError> {
     build_candidate_with_params(
         tip,
         job_id,
@@ -129,8 +130,9 @@ pub(crate) fn build_candidate_with_params(
     ancestor_window: &[Block],
     now_secs: u64,
     visionx_params: VisionXParams,
-) -> MiningJob {
-    let height = tip.header.number + 1;
+) -> Result<MiningJob, StrictHeightError> {
+    let parent_hash = tip.hash().to_string();
+    let height = next_child_height(&parent_hash, tip.header.number)?;
 
     let coinbase = Tx {
         nonce: height,
@@ -159,7 +161,7 @@ pub(crate) fn build_candidate_with_params(
     let difficulty = calculate_next_difficulty(ancestor_window, now_secs);
 
     let header_template = BlockHeader {
-        parent_hash: tip.hash().to_string(),
+        parent_hash,
         number: height,
         timestamp: now_secs,
         difficulty,
@@ -173,7 +175,7 @@ pub(crate) fn build_candidate_with_params(
     let header_bytes = MiningJob::encode_header(&header_template);
     let epoch = visionx_params.epoch(height);
 
-    MiningJob {
+    Ok(MiningJob {
         header_template,
         target_difficulty: difficulty,
         epoch,
@@ -181,7 +183,7 @@ pub(crate) fn build_candidate_with_params(
         header_bytes,
         job_id,
         txs,
-    }
+    })
 }
 #[cfg(test)]
 mod tests {
@@ -266,7 +268,7 @@ mod tests {
     fn candidate_height_increments_parent() {
         let tip = genesis_tip();
         let now = tip.header.timestamp + TARGET_BLOCK_TIME;
-        let job = build_candidate(&tip, 1, "miner1", vec![], &simple_window(&tip), now);
+        let job = build_candidate(&tip, 1, "miner1", vec![], &simple_window(&tip), now).unwrap();
         assert_eq!(job.header_template.number, 1);
         assert_eq!(job.header_template.parent_hash, tip.hash());
     }
@@ -275,7 +277,7 @@ mod tests {
     fn candidate_has_coinbase_first() {
         let tip = genesis_tip();
         let now = tip.header.timestamp + TARGET_BLOCK_TIME;
-        let job = build_candidate(&tip, 1, "miner1", vec![], &simple_window(&tip), now);
+        let job = build_candidate(&tip, 1, "miner1", vec![], &simple_window(&tip), now).unwrap();
         let cb = &job.txs[0];
         assert_eq!(cb.module, "coinbase");
         assert_eq!(cb.method, "reward");
@@ -287,7 +289,7 @@ mod tests {
     fn candidate_tx_root_matches_txs() {
         let tip = genesis_tip();
         let now = tip.header.timestamp + TARGET_BLOCK_TIME;
-        let job = build_candidate(&tip, 1, "miner1", vec![], &simple_window(&tip), now);
+        let job = build_candidate(&tip, 1, "miner1", vec![], &simple_window(&tip), now).unwrap();
 
         // Recompute tx_root from the stored txs and confirm it matches the header.
         let expected = {
@@ -313,7 +315,8 @@ mod tests {
             &simple_window(&tip),
             now,
             small_params(),
-        );
+        )
+        .unwrap();
         // Force difficulty to DIFFICULTY_FLOOR so we get an instant hit.
         job.header_template.difficulty = DIFFICULTY_FLOOR;
         job.target_difficulty = DIFFICULTY_FLOOR;
@@ -339,7 +342,8 @@ mod tests {
             &simple_window(&tip),
             now,
             small_params(),
-        );
+        )
+        .unwrap();
         job.header_template.difficulty = u64::MAX;
         job.target_difficulty = u64::MAX;
 
@@ -358,7 +362,8 @@ mod tests {
             &simple_window(&tip),
             now,
             small_params(),
-        );
+        )
+        .unwrap();
         job.header_template.difficulty = DIFFICULTY_FLOOR;
         job.target_difficulty = DIFFICULTY_FLOOR;
 
@@ -394,7 +399,8 @@ mod tests {
             &simple_window(&tip),
             now,
             small_params(),
-        );
+        )
+        .unwrap();
         let mut b = build_candidate_with_params(
             &tip,
             1,
@@ -403,7 +409,8 @@ mod tests {
             &simple_window(&tip),
             now,
             small_params(),
-        );
+        )
+        .unwrap();
         a.header_template.difficulty = DIFFICULTY_FLOOR;
         b.header_template.difficulty = DIFFICULTY_FLOOR;
         a.target_difficulty = DIFFICULTY_FLOOR;
@@ -433,7 +440,7 @@ mod tests {
                 sig: String::new(),
             })
             .collect();
-        let job = build_candidate(&tip, 1, "miner1", extra, &simple_window(&tip), now);
+        let job = build_candidate(&tip, 1, "miner1", extra, &simple_window(&tip), now).unwrap();
         assert!(
             job.txs.len() <= BLOCK_TARGET_TXS,
             "txs.len()={} should be â‰¤ BLOCK_TARGET_TXS={}",
@@ -454,8 +461,21 @@ mod tests {
         );
         let now = b1.header.timestamp + TARGET_BLOCK_TIME;
         let window = vec![gen.clone(), b1.clone()];
-        let job = build_candidate(&b1, 2, "miner2", vec![], &window, now);
+        let job = build_candidate(&b1, 2, "miner2", vec![], &window, now).unwrap();
         assert_eq!(job.header_template.number, 2);
         assert_eq!(job.header_template.parent_hash, b1.hash());
+    }
+
+    #[test]
+    fn terminal_parent_returns_typed_error_without_constructing_job() {
+        let mut tip = genesis_tip();
+        tip.header.number = crate::config::constants::MAX_BLOCK_HEIGHT;
+
+        let result = build_candidate(&tip, 3, "miner", vec![], &[], tip.header.timestamp + 1);
+
+        assert!(matches!(
+            result,
+            Err(StrictHeightError::TerminalHeightReached { .. })
+        ));
     }
 }
