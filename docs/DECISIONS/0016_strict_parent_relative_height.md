@@ -1,8 +1,8 @@
 # 0016: Strict Parent-Relative Block Height
 
-- Status: Accepted at r2 for design governance; r3 review returned **REVISE AND
-  RE-REVIEW**; revised correction object pending fresh independent review;
-  implementation unauthorized
+- Status: Accepted at r2 for design governance; r4 review returned **REVISE AND
+  RE-REVIEW**; r5 indexed-authority correction pending fresh independent
+  review; implementation unauthorized
 - Prior owner disposition: accepted for independent review at `ddb5c8e`
 - Independent review result: r2 **APPROVE DESIGN FOR POST-REVIEW OWNER
   ACCEPTANCE**; earlier reviews failed
@@ -110,6 +110,12 @@ verification, and a missing durable final-rename/directory barrier. The
 revised correction object addresses only those findings. Fresh independent
 review and a later owner disposition remain required before implementation can
 be considered.
+
+Independent r4 review closed the capacity and durability findings but found
+`SH16-R4-020`: the exchange index still presented the byte-preserved r2 rollout
+as the generic v1.6 rollout and left adjacent r2 control links unlabeled. The r5
+correction changes navigation and review coverage only. The historical rollout
+bytes remain unchanged and non-governing.
 
 ## Retained rule baseline
 
@@ -288,7 +294,7 @@ weight.
 - [v1.5 authoritative lineage report](../exchange/VISION_AUTHORITATIVE_LINEAGE_REPORT.md)
 - [v1.6 strict-height specification](../exchange/VISION_STRICT_HEIGHT_CONSENSUS_V1_6.md)
 - [v1.6 adversarial matrix](../exchange/VISION_STRICT_HEIGHT_V1_6_ADVERSARIAL_TEST_MATRIX.md)
-- [v1.6 rollout and recovery plan](../exchange/VISION_STRICT_HEIGHT_V1_6_ROLLOUT_RECOVERY_PLAN.md)
+- [historical/non-governing v1.6-r2 rollout and recovery plan](../exchange/VISION_STRICT_HEIGHT_V1_6_ROLLOUT_RECOVERY_PLAN.md)
 - [v1.6-r2 independent re-review package](../exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R2.md)
 - [v1.6-r1 review response](../exchange/VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R1.md)
 - [v1.6-r1 database migration protocol](../exchange/VISION_STRICT_HEIGHT_V1_6_DATABASE_MIGRATION_PROTOCOL_R1.md)
@@ -306,6 +312,9 @@ weight.
 - [v1.6-r3 independent re-review package](../exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R3.md)
 - [v1.6-r4 review response](../exchange/VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R4.md)
 - [v1.6-r4 independent re-review package](../exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R4.md)
+- [r4 independent disposition](../exchange/VISION_STRICT_HEIGHT_V1_6_R4_INDEPENDENT_REVIEW_DISPOSITION.md)
+- [v1.6-r5 review response](../exchange/VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R5.md)
+- [v1.6-r5 independent re-review package](../exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R5.md)
 - [v1.6-r1 network/database census attestation](../exchange/VISION_STRICT_HEIGHT_V1_6_NETWORK_CENSUS_ATTESTATION_R1.md)
 - [initial independent review report](../exchange/review/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_REPORT.md)
 - [r1 independent re-review report](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R1_INDEPENDENT_REREVIEW_REPORT.md)
@@ -319,4 +328,6 @@ weight.
 - [r3 reviewed-input SHA-256 manifest](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R3_REVIEW_INPUT_SHA256.txt)
 - [r4 owner model evidence](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R4_OWNER_MODEL_EVIDENCE.md)
 - [r4 reviewed-input SHA-256 manifest](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R4_REVIEW_INPUT_SHA256.txt)
+- [r5 owner model evidence](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R5_OWNER_MODEL_EVIDENCE.md)
+- [r5 reviewed-input SHA-256 manifest](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R5_REVIEW_INPUT_SHA256.txt)
 - [Consensus Boundaries](../CONSENSUS_BOUNDARIES.md)

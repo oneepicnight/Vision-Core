@@ -257,7 +257,7 @@ remains in the linked policy or ledger.
 | OD-11 | Define emergency chain and database incident-recovery authority and procedures. | [ENGINEERING_PLAYBOOK.md](ENGINEERING_PLAYBOOK.md) |
 | OD-12 | Approve the exact scope and compatibility classification of the planned Vision-Core v1.1.0 milestone. | [ROADMAP.md](ROADMAP.md) |
 
-## Current Consensus Design Review: Strict Height v1.6-r2 / r4 Correction
+## Current Consensus Design Review: Strict Height v1.6-r2 / r5 Correction
 
 The original review reproduced `[0,2]`, `[0,1,1]`, greater-work reorganization
 to `[0,100,1]`, index-resolution panic, and debug extreme-height arithmetic
@@ -302,14 +302,22 @@ rename lacked a containing-directory durability barrier. `SH16-R2-014` and
 `015` closed; `016` was locally corrected but remained blocked by the authority
 split.
 
-The revised r4 correction object is commit
+The r4 correction object is commit
 `bb54376cbe8846666ba6689e88816a85cfe03ee7`, tree
 `38bc9386d85bf169bfb64f8b6a2c069057c25fe8`. Its raw-input manifest passes
 29/29; the preserved r2 model passes 64/64, r3 owner model 50/50, unchanged r3
 independent model 54/54 on the corrected text, and expanded r4 owner model
-75/75. These are owner-side correction results. Fresh independent r4 review
-and a later owner disposition remain required. The accepted r2 object and
-rejected r3 review evidence remain unchanged.
+75/75. Independent r4 review closed capacity and durability but returned
+**REVISE AND RE-REVIEW** because the exchange index still exposed the
+byte-preserved r2 rollout as the generic current plan. That index and the old
+rollout were omitted from the r4 manifest/model.
+
+The r5 candidate changes only navigation and review coverage: current index
+navigation selects the normative r3 rollout; every indexed r2 rollout,
+downgrade, and incident link is labeled historical/non-governing; and the next
+manifest/model includes both the index and preserved historical rollout. Fresh
+independent r5 review and a later owner disposition remain required. The
+accepted r2 object and rejected r3/r4 review evidence remain unchanged.
 
 Core implementation, migration, release-Core merge, deployment, VIS timelocks,
 and Vision Exchange production remain **NO-GO**. The passing independent r2
@@ -321,9 +329,11 @@ The exact r2 owner disposition is in the
 [post-review owner acceptance](exchange/VISION_STRICT_HEIGHT_V1_6_R2_POST_REVIEW_OWNER_ACCEPTANCE.md),
 the r3 rejection is recorded in the
 [r3 independent disposition](exchange/VISION_STRICT_HEIGHT_V1_6_R3_INDEPENDENT_REVIEW_DISPOSITION.md),
-and the revised corrections are in the
-[r4 review response](exchange/VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R4.md)
-and [r4 independent package](exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R4.md).
+the r4 rejection is recorded in the
+[r4 independent disposition](exchange/VISION_STRICT_HEIGHT_V1_6_R4_INDEPENDENT_REVIEW_DISPOSITION.md),
+and the indexed-authority correction is in the
+[r5 review response](exchange/VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R5.md)
+and [r5 independent package](exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R5.md).
 The census evidence, owner testimony, completed signature threshold, and
 remaining downstream boundaries are recorded in the
 [census execution status](exchange/VISION_STRICT_HEIGHT_V1_6_CENSUS_EXECUTION_STATUS.md)
