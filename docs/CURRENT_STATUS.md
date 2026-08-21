@@ -340,10 +340,22 @@ adapter profiles required to implement them without making a new design
 choice. The local candidate still follows the legacy data-directory startup
 path and is not runnable or promotable as strict Core.
 
-Final serial validation at source commit `26ebdb2` produced 603 pass, 3
-intermittent fail, and 1 ignored; each failed sync/restart test passed when
-immediately reproduced alone. That unresolved non-determinism is an additional
-implementation-review blocker and is not waived.
+Independent implementation review returned one HIGH and two MEDIUM findings.
+The HIGH startup-recovery finding is corrected at source commit `524b5b6`:
+asymmetric tip metadata and orphaned legacy chain evidence now fail closed.
+The numbered 1–18 implementation plan, verbatim owner authorization, exact
+commit-to-boundary/stop map, and a 2/2 raw SHA-256 authority manifest are bound
+at `b934f56`.
+
+The full serial release suite now completes within the extended window, but a
+fresh run produced 608 pass, 1 VisionX digest-mismatch failure, and 1 ignored
+in 248.46 seconds. Temporary uncommitted diagnostics caught three changed bits
+in an immutable cached VisionX dataset, and the Windows System log contains 38
+WHEA corrected memory machine-check events. Those diagnostics were removed and
+no VisionX code changed. The current physical host is therefore disqualified
+from consensus qualification; `SH16-IR1-002` remains open pending the exact
+candidate's complete pass on separate healthy hardware. A VM using this host's
+RAM does not close that finding.
 
 Implementation acceptance, migration, release-Core merge, deployment, VIS
 timelocks, and Vision Exchange production remain **NO-GO**. The passing
@@ -366,7 +378,7 @@ The binding owner disposition is recorded in the
 [r5 post-review owner acceptance](exchange/VISION_STRICT_HEIGHT_V1_6_R5_POST_REVIEW_OWNER_ACCEPTANCE.md).
 The bounded authorization, local commits, validation, stop condition, and next
 review requirements are recorded in the
-[implementation status R1](exchange/VISION_STRICT_HEIGHT_V1_6_IMPLEMENTATION_STATUS_R1.md).
+[implementation status R2](exchange/VISION_STRICT_HEIGHT_V1_6_IMPLEMENTATION_STATUS_R2.md).
 The census evidence, owner testimony, completed signature threshold, and
 remaining downstream boundaries are recorded in the
 [census execution status](exchange/VISION_STRICT_HEIGHT_V1_6_CENSUS_EXECUTION_STATUS.md)
