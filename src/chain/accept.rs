@@ -22,7 +22,7 @@ use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::chain::state_root::compute_state_root;
-use crate::chain::strict_height::validate_child_height;
+use crate::chain::strict_height::{validate_candidate_height_ceiling, validate_child_height};
 use crate::chain::ChainState;
 use crate::config::constants::*;
 use crate::miner::block_reward;
@@ -454,6 +454,15 @@ pub fn apply_block(g: &mut ChainState, blk: &Block, source_peer: Option<&str>) -
     // 1d. Duplicate block — already integrated or pending.
     if g.seen_blocks.contains(&hash) {
         return AcceptResult::Rejected(format!("duplicate block {:.8}", hash));
+    }
+
+    // A candidate above the terminal height is invalid regardless of whether
+    // its parent is known. Reject it before orphan storage or any height-
+    // derived work.
+    if let Err(error) =
+        validate_candidate_height_ceiling(&blk.header.parent_hash, blk.header.number)
+    {
+        return AcceptResult::Rejected(error.to_string());
     }
 
     // ── Stage 2 — Parent lookup ───────────────────────────────────────────────
@@ -1000,6 +1009,27 @@ mod tests {
         ));
         assert_eq!(g.current_height(), 1);
         assert!(load_block(&g, malformed.hash()).unwrap().is_none());
+    }
+
+    #[test]
+    fn above_maximum_unknown_parent_is_rejected_not_stored_as_orphan() {
+        let mut g = temp_state();
+        let unknown_parent = "ab".repeat(32);
+        let mut candidate = make_block(&unknown_parent, 1, 1_700_000_000, 0xA4);
+        candidate.header.number = MAX_BLOCK_HEIGHT + 1;
+        candidate.txs[0].nonce = candidate.header.number;
+        candidate.txs[0].args = candidate.header.number.to_be_bytes().to_vec();
+        candidate.header.tx_root = candidate.compute_tx_root();
+
+        let result = apply_block(&mut g, &candidate, Some("peer"));
+
+        assert!(matches!(
+            result,
+            AcceptResult::Rejected(ref reason) if reason.contains("TerminalHeightReached")
+        ));
+        assert!(g.orphan_pool.is_empty());
+        assert!(g.orphan_by_hash.is_empty());
+        assert!(load_block(&g, candidate.hash()).unwrap().is_none());
     }
 
     #[test]

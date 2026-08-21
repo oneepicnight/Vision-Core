@@ -18,7 +18,7 @@ pub enum StrictHeightError {
     },
     TerminalHeightReached {
         parent_hash: String,
-        parent_height: u64,
+        parent_height: Option<u64>,
         candidate_height: u64,
         maximum_height: u64,
     },
@@ -48,10 +48,16 @@ impl fmt::Display for StrictHeightError {
                 parent_height,
                 candidate_height,
                 maximum_height,
-            } => write!(
-                f,
-                "TerminalHeightReached: parent_hash={parent_hash} parent_height={parent_height} candidate_height={candidate_height} maximum_height={maximum_height}"
-            ),
+            } => match parent_height {
+                Some(parent_height) => write!(
+                    f,
+                    "TerminalHeightReached: parent_hash={parent_hash} parent_height={parent_height} candidate_height={candidate_height} maximum_height={maximum_height}"
+                ),
+                None => write!(
+                    f,
+                    "TerminalHeightReached: parent_hash={parent_hash} parent_height=unresolved candidate_height={candidate_height} maximum_height={maximum_height}"
+                ),
+            },
         }
     }
 }
@@ -77,7 +83,7 @@ pub fn validate_child_height(
     if parent_height >= MAX_BLOCK_HEIGHT || candidate_height > MAX_BLOCK_HEIGHT {
         return Err(StrictHeightError::TerminalHeightReached {
             parent_hash: parent_hash.to_string(),
-            parent_height,
+            parent_height: Some(parent_height),
             candidate_height,
             maximum_height: MAX_BLOCK_HEIGHT,
         });
@@ -93,6 +99,24 @@ pub fn validate_child_height(
     }
 
     Ok(expected_height)
+}
+
+/// Reject a candidate that is unconditionally above the strict maximum even
+/// when its parent is not yet available. This prevents invalid high-numbered
+/// blocks from entering the orphan pool.
+pub fn validate_candidate_height_ceiling(
+    parent_hash: &str,
+    candidate_height: u64,
+) -> Result<(), StrictHeightError> {
+    if candidate_height > MAX_BLOCK_HEIGHT {
+        return Err(StrictHeightError::TerminalHeightReached {
+            parent_hash: parent_hash.to_string(),
+            parent_height: None,
+            candidate_height,
+            maximum_height: MAX_BLOCK_HEIGHT,
+        });
+    }
+    Ok(())
 }
 
 /// Construct the only valid child height for a resolved parent.
@@ -166,5 +190,17 @@ mod tests {
             next_child_height("aa", u64::MAX),
             Err(StrictHeightError::InvalidParentHeightOverflow { .. })
         ));
+    }
+
+    #[test]
+    fn above_maximum_candidate_is_rejected_without_resolved_parent() {
+        assert!(matches!(
+            validate_candidate_height_ceiling("unknown", MAX_BLOCK_HEIGHT + 1),
+            Err(StrictHeightError::TerminalHeightReached {
+                parent_height: None,
+                ..
+            })
+        ));
+        assert!(validate_candidate_height_ceiling("unknown", MAX_BLOCK_HEIGHT).is_ok());
     }
 }

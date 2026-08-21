@@ -23,12 +23,11 @@ pub const NODE_VERSION: &str = concat!("v", env!("CARGO_PKG_VERSION"));
 /// [CONSENSUS] Wire protocol version. Peers that send a different value are
 /// rejected immediately during handshake.
 ///
-/// Version 4 gates the v1.0.3 Alpha/Testnet fork-choice semantics. It is not
-/// compatible with v1.0.2 peers, which may reject deep higher-work reorgs.
+/// Version 5 gates the strict parent-relative-height validator epoch. It is
+/// intentionally incompatible with all broader protocol-4 validators.
 pub const PROTOCOL_VERSION: u32 = 5;
 
-/// [CONSENSUS] Fork-choice/consensus compatibility version advertised through
-/// the P2P protocol version for v1.0.3.
+/// [CONSENSUS] Strict-height consensus diagnostic version.
 pub const CONSENSUS_VERSION: u32 = 4;
 
 /// [CONSENSUS] Stable identifier for the strict parent-relative-height rules.
