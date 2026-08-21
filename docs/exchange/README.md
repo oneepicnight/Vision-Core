@@ -1,15 +1,17 @@
 # Vision Exchange / Vision-Core Strict Height v1.6-r5 Design Track
 
-- Status: exact r2 design owner-accepted; r4 review returned **REVISE AND
-  RE-REVIEW**; r5 indexed-authority correction proposed for fresh independent
-  review; census gate closed without waiver
+- Status: exact r2 design owner-accepted; r5 indexed-authority correction
+  independently approved for post-review owner acceptance; r5 owner acceptance
+  pending; census gate closed without waiver
 - Date: 2026-08-21, America/New_York
 - Strict-height revision branch: `design/vision-core-strict-height-v1-6-r2`
 - Rejected r3 commit/tree: `8dcea05860902dbcf7dd8eed11ce8dbedc183e8e` /
   `9eb9c49c771ddd81d49f99b7eccf7ccb70bdfc10`
 - Rejected r4 commit/tree: `bb54376cbe8846666ba6689e88816a85cfe03ee7` /
   `38bc9386d85bf169bfb64f8b6a2c069057c25fe8`
-- R5 candidate identity: reviewer records the exact containing commit/tree
+- Independently approved r5 commit/tree:
+  `412a4f17e2eb6de23505e1bc16c66f986066ea34` /
+  `b4981205be247e3e8e5c7d918b69693b623bcec7`
 - Baseline: Vision-Core `origin/main` at
   `890c98a02c7147e166805fe52002d22d1fcd81f9`
 - Vision Exchange concept: **GO**
@@ -24,11 +26,12 @@
 - Height activation design: **GO for owner and independent review**
 - Height-dependent VIS implementation: **NO-GO**
 - Authoritative lineage investigation: **RESOLVED — separate obsolete testnets**
-- Strict parent-relative height design: **R2 OWNER-ACCEPTED; R4 REJECTED; R5 CORRECTION PENDING REVIEW**
+- Strict parent-relative height design: **R2 OWNER-ACCEPTED; R5 CORRECTION INDEPENDENTLY APPROVED; R5 OWNER ACCEPTANCE PENDING**
 - R2 independent adversarial re-review: **PASS — APPROVE DESIGN FOR POST-REVIEW OWNER ACCEPTANCE**
 - R3 correction re-review: **REVISE AND RE-REVIEW**
 - R4 correction re-review: **REVISE AND RE-REVIEW**
-- Post-review owner acceptance: **COMPLETE FOR EXACT R2 DESIGN**
+- R5 correction re-review: **PASS — APPROVE R5 CORRECTION FOR POST-REVIEW OWNER ACCEPTANCE**
+- Post-review owner acceptance: **COMPLETE FOR EXACT R2 DESIGN; PENDING FOR EXACT R5 CORRECTION**
 - Strict-height consensus implementation: **NO-GO**
 
 This track begins the Vision Exchange v1 architecture without modifying or
@@ -85,6 +88,7 @@ The proposed first proof pair is VIS/BTC.
 - [Strict-height review response v1.6-r4](VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R4.md)
 - [Strict-height r4 independent disposition](VISION_STRICT_HEIGHT_V1_6_R4_INDEPENDENT_REVIEW_DISPOSITION.md)
 - [Strict-height review response v1.6-r5](VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R5.md)
+- [Strict-height r5 independent disposition](VISION_STRICT_HEIGHT_V1_6_R5_INDEPENDENT_REVIEW_DISPOSITION.md)
 - [Strict-height independent re-review package v1.6-r2](VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R2.md)
 - [Strict-height independent re-review package v1.6-r3](VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R3.md)
 - [Strict-height independent re-review package v1.6-r4](VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R4.md)
@@ -120,6 +124,9 @@ The proposed first proof pair is VIS/BTC.
 - [R5 owner design-model evidence](review/VISION_STRICT_HEIGHT_V1_6_R5_OWNER_MODEL_EVIDENCE.md)
 - [R5 owner design model](review/strict_height_r5_design_conformance_model.ps1)
 - [R5 reviewed-input SHA-256 manifest](review/VISION_STRICT_HEIGHT_V1_6_R5_REVIEW_INPUT_SHA256.txt)
+- [R5 independent re-review output](review/r5-review-v1/VISION_STRICT_HEIGHT_V1_6_R5_INDEPENDENT_REREVIEW_REPORT.md)
+- [R5 independent findings](review/r5-review-v1/VISION_STRICT_HEIGHT_V1_6_R5_REREVIEW_FINDINGS.md)
+- [R5 fresh independent authority model](review/r5-review-v1/VISION_STRICT_HEIGHT_V1_6_R5_INDEPENDENT_MODEL.ps1)
 - [R2 independent re-review report](review/VISION_STRICT_HEIGHT_V1_6_R2_INDEPENDENT_REREVIEW_REPORT.md)
 - [R2 independent findings](review/VISION_STRICT_HEIGHT_V1_6_R2_REREVIEW_FINDINGS.md)
 - [R2 independent model evidence](review/VISION_STRICT_HEIGHT_V1_6_R2_INDEPENDENT_MODEL_EVIDENCE.md)
@@ -176,9 +183,11 @@ and durability, but independent review found that this index still exposed the
 historical r2 rollout as generic/current authority. The r5 object points current
 navigation to the normative r3 rollout, classifies every indexed r2 control as
 historical/non-governing, and includes both this index and the byte-preserved
-historical rollout in its manifest/model. Fresh independent r5 review and a
-later owner disposition remain required. Consensus code, migration, protocol
-changes, height-dependent assets, and production Exchange remain **NO-GO**.
+historical rollout in its manifest/model. Fresh independent r5 review approved
+the exact commit/tree for post-review owner acceptance, closed `SH16-R4-020`,
+and reported zero open severity findings. Separate owner acceptance remains
+required. Consensus code, migration, protocol changes, height-dependent assets,
+and production Exchange remain **NO-GO**.
 
 ## v1.4 compatibility and activation result
 

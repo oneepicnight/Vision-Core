@@ -1,11 +1,12 @@
 # 0016: Strict Parent-Relative Block Height
 
-- Status: Accepted at r2 for design governance; r4 review returned **REVISE AND
-  RE-REVIEW**; r5 indexed-authority correction pending fresh independent
-  review; implementation unauthorized
+- Status: Accepted at r2 for design governance; r5 indexed-authority correction
+  independently approved for post-review owner acceptance; r5 owner acceptance
+  pending; implementation unauthorized
 - Prior owner disposition: accepted for independent review at `ddb5c8e`
 - Independent review result: r2 **APPROVE DESIGN FOR POST-REVIEW OWNER
-  ACCEPTANCE**; earlier reviews failed
+  ACCEPTANCE**; r5 **APPROVE R5 CORRECTION FOR POST-REVIEW OWNER ACCEPTANCE**;
+  earlier reviews failed
 - Revision: v1.6-r2 independently reviewed at `06445a8`
 - Post-review owner disposition: r2 design accepted `2026-08-21`
 - Runtime/implementation authority: none
@@ -115,7 +116,10 @@ Independent r4 review closed the capacity and durability findings but found
 `SH16-R4-020`: the exchange index still presented the byte-preserved r2 rollout
 as the generic v1.6 rollout and left adjacent r2 control links unlabeled. The r5
 correction changes navigation and review coverage only. The historical rollout
-bytes remain unchanged and non-governing.
+bytes remain unchanged and non-governing. Independent r5 review approved the
+exact correction at commit `412a4f17e2eb6de23505e1bc16c66f986066ea34`,
+tree `b4981205be247e3e8e5c7d918b69693b623bcec7`, and closed
+`SH16-R4-020`. Separate owner acceptance of that exact object remains required.
 
 ## Retained rule baseline
 
@@ -279,9 +283,10 @@ weight.
 | Legacy testnet import | **EXCLUDED** |
 | Independent r2 re-review | **PASS — APPROVE DESIGN FOR POST-REVIEW OWNER ACCEPTANCE** |
 | Signed network/database census | **COMPLETE SIGNATURE THRESHOLD VERIFIED; `SH16-005` CLOSED, NOT WAIVED** |
-| Post-review owner acceptance | **COMPLETE FOR EXACT R2 DESIGN; IMPLEMENTATION NOT AUTHORIZED** |
+| Post-review owner acceptance | **COMPLETE FOR EXACT R2 DESIGN; PENDING FOR EXACT R5 CORRECTION; IMPLEMENTATION NOT AUTHORIZED** |
 | R3 independent review | **REVISE AND RE-REVIEW** |
-| R4 correction object | **CORRECTED IN CANDIDATE; FRESH INDEPENDENT REVIEW PENDING** |
+| R4 independent review | **REVISE AND RE-REVIEW** |
+| R5 correction object | **INDEPENDENTLY APPROVED; POST-REVIEW OWNER ACCEPTANCE PENDING** |
 | Consensus implementation | **NO-GO** |
 | Merge to release Core | **NO-GO** |
 | Deployment | **NO-GO** |
@@ -315,6 +320,7 @@ weight.
 - [r4 independent disposition](../exchange/VISION_STRICT_HEIGHT_V1_6_R4_INDEPENDENT_REVIEW_DISPOSITION.md)
 - [v1.6-r5 review response](../exchange/VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R5.md)
 - [v1.6-r5 independent re-review package](../exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R5.md)
+- [r5 independent disposition](../exchange/VISION_STRICT_HEIGHT_V1_6_R5_INDEPENDENT_REVIEW_DISPOSITION.md)
 - [v1.6-r1 network/database census attestation](../exchange/VISION_STRICT_HEIGHT_V1_6_NETWORK_CENSUS_ATTESTATION_R1.md)
 - [initial independent review report](../exchange/review/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REVIEW_REPORT.md)
 - [r1 independent re-review report](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R1_INDEPENDENT_REREVIEW_REPORT.md)
@@ -330,4 +336,5 @@ weight.
 - [r4 reviewed-input SHA-256 manifest](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R4_REVIEW_INPUT_SHA256.txt)
 - [r5 owner model evidence](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R5_OWNER_MODEL_EVIDENCE.md)
 - [r5 reviewed-input SHA-256 manifest](../exchange/review/VISION_STRICT_HEIGHT_V1_6_R5_REVIEW_INPUT_SHA256.txt)
+- [r5 independent re-review output](../exchange/review/r5-review-v1/VISION_STRICT_HEIGHT_V1_6_R5_INDEPENDENT_REREVIEW_REPORT.md)
 - [Consensus Boundaries](../CONSENSUS_BOUNDARIES.md)

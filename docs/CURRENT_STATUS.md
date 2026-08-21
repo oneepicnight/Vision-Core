@@ -312,12 +312,18 @@ independent model 54/54 on the corrected text, and expanded r4 owner model
 byte-preserved r2 rollout as the generic current plan. That index and the old
 rollout were omitted from the r4 manifest/model.
 
-The r5 candidate changes only navigation and review coverage: current index
-navigation selects the normative r3 rollout; every indexed r2 rollout,
-downgrade, and incident link is labeled historical/non-governing; and the next
-manifest/model includes both the index and preserved historical rollout. Fresh
-independent r5 review and a later owner disposition remain required. The
-accepted r2 object and rejected r3/r4 review evidence remain unchanged.
+The r5 correction object is commit
+`412a4f17e2eb6de23505e1bc16c66f986066ea34`, tree
+`b4981205be247e3e8e5c7d918b69693b623bcec7`. It changes only navigation and
+review coverage: current index navigation selects the normative r3 rollout;
+every indexed r2 rollout, downgrade, and incident link is labeled
+historical/non-governing; and the 47-input manifest/model includes both the
+index and preserved historical rollout. Fresh independent review returned
+**APPROVE R5 CORRECTION FOR POST-REVIEW OWNER ACCEPTANCE**, with a 27/27 fresh
+authority model and every retained model passing. `SH16-R4-020` is closed and
+no Critical, High, Medium, or Low finding remains open in r5 scope. Separate
+owner acceptance of the exact r5 commit/tree remains required. The accepted r2
+object and rejected r3/r4 review evidence remain unchanged.
 
 Core implementation, migration, release-Core merge, deployment, VIS timelocks,
 and Vision Exchange production remain **NO-GO**. The passing independent r2
@@ -334,6 +340,8 @@ the r4 rejection is recorded in the
 and the indexed-authority correction is in the
 [r5 review response](exchange/VISION_STRICT_HEIGHT_V1_6_REVIEW_RESPONSE_R5.md)
 and [r5 independent package](exchange/VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R5.md).
+The exact independent approval is recorded in the
+[r5 independent disposition](exchange/VISION_STRICT_HEIGHT_V1_6_R5_INDEPENDENT_REVIEW_DISPOSITION.md).
 The census evidence, owner testimony, completed signature threshold, and
 remaining downstream boundaries are recorded in the
 [census execution status](exchange/VISION_STRICT_HEIGHT_V1_6_CENSUS_EXECUTION_STATUS.md)
