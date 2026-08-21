@@ -129,13 +129,9 @@ pub fn load_canon_chain(g: &mut ChainState) -> Result<()> {
         );
         return Ok(());
     };
-    let claimed_tip_height = load_meta(g, "tip_height")?
-        .ok_or_else(|| anyhow!("tip hash exists without tip height"))?
-        .parse::<u64>()?;
-    anyhow::ensure!(
-        claimed_tip_height <= crate::config::constants::MAX_BLOCK_HEIGHT,
-        "claimed tip height exceeds strict maximum"
-    );
+    // Retain this only as non-authoritative metadata. Do not parse it or use it
+    // to select work until the tip-hash parent walk has completed.
+    let claimed_tip_height = load_meta(g, "tip_height")?;
 
     // The height index is derived data and is not ancestry authority. Walk
     // from the exact tip block through parent hashes with cycle/gap detection.
@@ -183,6 +179,9 @@ pub fn load_canon_chain(g: &mut ChainState) -> Result<()> {
         reverse.last().map(|block| block.hash()) == Some(tip_hash.as_str()),
         "canonical ancestry does not end at declared tip"
     );
+    let claimed_tip_height = claimed_tip_height
+        .ok_or_else(|| anyhow!("tip hash exists without tip height"))?
+        .parse::<u64>()?;
     anyhow::ensure!(
         reverse.last().map(|block| block.header.number) == Some(claimed_tip_height),
         "declared tip height disagrees with authenticated tip block"
@@ -401,5 +400,37 @@ mod tests {
         assert_eq!(g2.blocks.len(), 1);
         assert_eq!(g2.blocks[0].hash(), gen.hash());
         assert!(g2.canon_index.contains_key(gen.hash()));
+    }
+
+    #[test]
+    fn load_canon_chain_treats_claimed_tip_height_as_non_authority() {
+        let mut g = temp_state();
+        let gen = genesis_block();
+        apply_block(&mut g, &gen, None);
+        store_height_index(&g, 0, gen.hash()).unwrap();
+        store_meta(&g, "tip_height", &u64::MAX.to_string()).unwrap();
+
+        let mut recovered = ChainState::empty(g.db.clone());
+        let error = load_canon_chain(&mut recovered).unwrap_err();
+
+        assert!(error
+            .to_string()
+            .contains("declared tip height disagrees with authenticated tip block"));
+        assert!(recovered.blocks.is_empty());
+    }
+
+    #[test]
+    fn load_canon_chain_rejects_non_authoritative_index_mismatch() {
+        let mut g = temp_state();
+        let gen = genesis_block();
+        apply_block(&mut g, &gen, None);
+        g.db.insert(b"height:0", "ab".repeat(32).as_bytes())
+            .unwrap();
+
+        let mut recovered = ChainState::empty(g.db.clone());
+        let error = load_canon_chain(&mut recovered).unwrap_err();
+
+        assert!(error.to_string().contains("derived height index mismatch"));
+        assert!(recovered.blocks.is_empty());
     }
 }
