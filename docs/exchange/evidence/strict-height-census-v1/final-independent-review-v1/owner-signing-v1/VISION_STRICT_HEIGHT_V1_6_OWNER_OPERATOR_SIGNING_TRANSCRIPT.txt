@@ -1,0 +1,17 @@
+ceremony=Vision-Core v1.6 census owner/operator signing
+signature_encoding=raw 64-byte detached Ed25519
+signature_input=raw 32-byte SHA-256 digest of exact frozen operator-response payload
+payload_sha256=e5a6e9e07e7ab048f2ec4da8457e4bcab41ab6f4202e4981d2be7571af212549
+public_key_raw_bytes=32
+public_key_raw_hex=7b4dd59bec4eac06c8ae0efbd59111b1c2232ce166db9a4c3a67756f32835b0b
+key_id=1c8d80fab64c62b3be40406f139f0be065eabbc5328daeca9da8076072759528
+operator_signature_raw_bytes=64
+operator_signature_raw_hex=16b80844cb57d970beae225da1958a22fb194c61713e5409784875541b28d05f208826594f029db0f85852663669ea94ab4fae7e70e544f42e204391db42c600
+primary_serial=224311029D60F55A
+backup_serial=087671057ED11D30
+openssl_version=OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+cryptsetup_version=cryptsetup 2.7.0 flags: UDEV BLKID KEYRING FIPS KERNEL_CAPI HW_OPAL 
+kernel=Linux 6.8.0-100-generic x86_64 GNU/Linux
+network_interfaces_active=loopback-only
+private_key_exported=no
+protected_backup_verified=yes

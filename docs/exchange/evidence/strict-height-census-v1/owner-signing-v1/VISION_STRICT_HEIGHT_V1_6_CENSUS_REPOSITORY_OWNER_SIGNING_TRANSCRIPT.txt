@@ -1,0 +1,16 @@
+ceremony=Vision-Core v1.6 repository-owner census signing
+signing_environment=dedicated offline VirtualBox VM on Windows host; owner acknowledged host/hypervisor exposure
+network_interfaces_active=loopback-only
+backup_usb_attached=no
+signature_encoding=raw 64-byte detached Ed25519
+signature_input=raw 32-byte domain-separated census SHA-256 digest
+without_signatures=top-level signatures member absent
+canonical_json_sha256=40633e8ef1d1bd257d844e9791ed6eae7a9225d839034fe1c1ef69e5093c29a7
+census_domain_separated_sha256=a098d91db7d8555f31dcc9b08968a2e10d9f509b77e6bcd8ece145d87a891f6d
+public_key_raw_hex=7b4dd59bec4eac06c8ae0efbd59111b1c2232ce166db9a4c3a67756f32835b0b
+key_id=1c8d80fab64c62b3be40406f139f0be065eabbc5328daeca9da8076072759528
+repository_owner_signature_raw_hex=40595b0bb3e36bd825eb3ad28c0da89ea2628b599494c77ab67e4fef6a5fdbb179eeb8e7a945074b81ba74678f9d9ed4ba447eac5cf7e6a35f71e822d0b8320f
+openssl_version=OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+cryptsetup_version=cryptsetup 2.7.0 flags: UDEV BLKID KEYRING FIPS KERNEL_CAPI HW_OPAL 
+kernel=Linux 6.8.0-100-generic x86_64 GNU/Linux
+private_key_exported=no

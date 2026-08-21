@@ -1,0 +1,23 @@
+# remote=https://github.com/oneepicnight/Vision-Node.git
+# retrieved_utc=
+2026-08-15T18:51:52.7278976Z
+004470d9929c50b01977753aa14d4508b05d2352	refs/tags/v1.0.3.10
+004470d9929c50b01977753aa14d4508b05d2352	refs/tags/v1.0.3.9^{}
+032a0f2da4712b24226d561b6b9f6463c2935ce3	refs/heads/vision-core-consensus-preservation
+1e0804cfab0cd322c47a143697bf3e1060a62999	refs/tags/backup-old-main
+2715b3f0b10ca9d08115fcc20b76380daaf08de2	refs/tags/v1.0.3^{}
+473119e95274b429f604a3669a78208ce99a44bf	refs/heads/release/v0.1.0-testnet1-integrated-wallet
+677954591750bd0037388466a0acce8f2828139c	refs/tags/v1.0.2
+7c3a09628260092f29971c05256520de6cae41fa	refs/tags/v1.0.3.9
+7fd6b79e9530d7fe375570167e5cdfc79e72883a	refs/tags/v1.0-compilation-boundary-stable
+835a123a48d0d1dc444d01b27fc0a860a9dc90f3	refs/tags/v1.0.3
+b2649c2b95ceceb7ae27d391b8ed43cf40ebdc28	refs/tags/v1.0.2^{}
+bd373a0ea8bc6ff9bf54078f8325d811efa940ea	refs/heads/main
+bd373a0ea8bc6ff9bf54078f8325d811efa940ea	refs/tags/v1.0.3.12
+bd373a0ea8bc6ff9bf54078f8325d811efa940ea	refs/tags/v1.0.3.16
+bd373a0ea8bc6ff9bf54078f8325d811efa940ea	refs/tags/v1.0.3.18
+bd373a0ea8bc6ff9bf54078f8325d811efa940ea	refs/tags/v1.0.4
+bd373a0ea8bc6ff9bf54078f8325d811efa940ea	refs/tags/v1.0.4.10
+d94b8c72e55e89247a0c8bd7b170c6d80be6d633	refs/heads/pow-war-mode-single-track
+d95c69d4a93238b240f455788855d37497ca4869	refs/tags/v1.0.0
+ef55b88d74ef9b1efd655ec67a1eb250384e6c04	refs/tags/v1.0-compilation-boundary-stable^{}

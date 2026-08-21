@@ -1,0 +1,19 @@
+﻿{
+    "binary_count":  248,
+    "chain_database_directory_count":  4110,
+    "census_tool":  "strict_height_local_census_inventory.ps1",
+    "exact_vision_process_count":  0,
+    "filesystem_roots_searched":  [
+                                      "C:\\Vision",
+                                      "$USER_PROFILE"
+                                  ],
+    "firewall_rule_count":  84,
+    "generated_at_utc":  "2026-08-15T18:36:21.3737146Z",
+    "legacy_database_file_count":  45,
+    "node_listener_count":  0,
+    "node_process_count":  0,
+    "opened_database_count":  0,
+    "scheduled_task_count":  0,
+    "service_count":  0,
+    "strict_store_directory_count":  0
+}

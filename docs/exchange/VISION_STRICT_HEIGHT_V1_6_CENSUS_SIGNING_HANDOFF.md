@@ -2,14 +2,18 @@
 
 ## Status
 
-**APPROVED FOR OWNER SIGNING; KEY REGISTRATION AND SIGNATURES PENDING.**
+**OWNER AND INDEPENDENT-REVIEWER SIGNING COMPLETE; `SH16-005` CLOSED.**
 
 Independent review of commit
 `acb6195bddf8703fb9c02fb225d894f77b7d09cc`, tree
 `329502d9e4797e0c98aa871980361336453faa05`, returned 39 pass and zero fail.
 The USB limitation was accepted as non-blocking provided it remains explicit.
 
-This handoff does not close `SH16-005` or authorize implementation.
+The registered owner key, operator signature, repository-owner census
+signature, independent-reviewer key, and independent-reviewer signature all
+verify. Owner-controlled import verification reproduced the complete threshold
+and closed `SH16-005` without waiver. This does not constitute post-review
+owner design acceptance or authorize implementation.
 
 ## Frozen operator response
 
@@ -28,19 +32,19 @@ The evidence directory now contains a scoped `.gitattributes` rule requiring
 LF checkout for JSON. This reduces accidental conversion but does not replace
 the mandatory pre-sign hash comparison.
 
-## Owner input required
+## Owner public signing result
 
-Before a signature can be assembled, supply through the approved offline
-key-registration process:
+| Item | Verified value |
+| --- | --- |
+| Raw Ed25519 public key | `7b4dd59bec4eac06c8ae0efbd59111b1c2232ce166db9a4c3a67756f32835b0b` |
+| Stable key ID | `1c8d80fab64c62b3be40406f139f0be065eabbc5328daeca9da8076072759528` |
+| Signature encoding | raw 64-byte detached Ed25519 |
+| Canonical census SHA-256 | `40633e8ef1d1bd257d844e9791ed6eae7a9225d839034fe1c1ef69e5093c29a7` |
+| Domain-separated census digest | `a098d91db7d8555f31dcc9b08968a2e10d9f509b77e6bcd8ece145d87a891f6d` |
+| Final owner-signed SHA-256 | `1ff8035b0e14bcb58db653f833073b5c51515ec5429ab2fa5cdae2654a282546` |
 
-- the Ed25519 public key;
-- its stable key ID;
-- the approved signature serialization/encoding; and
-- the detached operator signature over the frozen response hash.
-
-Never place a private key, seed, password, or signing-device secret in this
-repository or conversation. No agent may manufacture an owner signature or
-silently choose a release-authority key.
+The private key, seed, passwords, and device secrets remain outside the
+repository and transcripts. Only public material left the signing environment.
 
 ## Byte check before signing
 
@@ -55,22 +59,15 @@ if ($b[-1] -ne 0x0a -or $b -contains 0x0d) { throw 'Reject non-canonical line en
 
 The output must equal the frozen SHA-256 above. This check is read-only.
 
-## Sequence after operator signature
+## Completion after owner signing
 
-1. Verify the registered key ID, exact response bytes, response hash, and
-   detached operator signature.
-2. Add the verified operator signature state and registered owner key ID to a
-   final canonical LF census record while preserving the USB limitation.
-3. Set the closure time and final conclusion only after every factual field is
-   frozen.
-4. Compute
-   `SHA256("VISION_STRICT_NETWORK_CENSUS_V1\x00" || canonical_json_without_signatures)`.
-5. Obtain the repository-owner signature over that domain-separated digest.
-6. Give the exact canonical bytes, public keys/key IDs, signatures, hashes, and
-   transcript to the independent reviewer.
-7. The reviewer verifies all signatures and adds the required independent
-   reviewer signature. Only a successful verification may recommend closing
-   `SH16-005`.
+The fresh independent reviewer reproduced 32/32 final-signature checks and
+39/39 prior census checks, supplied a distinct reviewer signature over the
+domain-separated census digest, and recommended closure. The reviewer overlay
+manifest SHA-256 is
+`1691ff0905ff1f565e9782221d5b3a6b43719012e60fb750e8cd693d6f3f5e97`.
+Owner-controlled import verification passed, and the closeout is recorded in
+`VISION_STRICT_HEIGHT_V1_6_CENSUS_SIGNATURE_GATE_CLOSEOUT.md`.
 
 Core implementation, database migration, merge, release, deployment, VIS
 timelocks, and Vision Exchange production remain **NO-GO** throughout this
