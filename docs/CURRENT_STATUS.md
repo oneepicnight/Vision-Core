@@ -347,15 +347,19 @@ The numbered 1–18 implementation plan, verbatim owner authorization, exact
 commit-to-boundary/stop map, and a 2/2 raw SHA-256 authority manifest are bound
 at `b934f56`.
 
-The full serial release suite now completes within the extended window, but a
-fresh run produced 608 pass, 1 VisionX digest-mismatch failure, and 1 ignored
-in 248.46 seconds. Temporary uncommitted diagnostics caught three changed bits
-in an immutable cached VisionX dataset, and the Windows System log contains 38
-WHEA corrected memory machine-check events. Those diagnostics were removed and
-no VisionX code changed. The current physical host is therefore disqualified
-from consensus qualification; `SH16-IR1-002` remains open pending the exact
-candidate's complete pass on separate healthy hardware. A VM using this host's
-RAM does not close that finding.
+The original physical host was disqualified from consensus qualification after
+temporary uncommitted diagnostics caught three changed bits in an immutable
+cached VisionX dataset and the Windows System log disclosed 38 WHEA corrected
+memory machine-check events. Those diagnostics were removed and no VisionX
+code changed. Fresh independent R2 re-review then reproduced the exact
+candidate at commit `493afb34591736ab22c49941db6a40a4777f8af8`, tree
+`5430aedfa43f8ebb2898a765f0517c27e6d175a0`, on separate physical hardware.
+The complete serial release suite passed 609 with 0 failed and 1 ignored, all
+focused tests passed, both raw-Git manifests reproduced, and `SH16-IR1-001`
+through `003` closed with no new open finding. On `2026-08-21`, the owner
+accepted that exact R2 correction checkpoint. The acceptance does not claim a
+complete v1.6 implementation or authorize another implementation, migration,
+merge, tag, release, deployment, or downstream action.
 
 Implementation acceptance, migration, release-Core merge, deployment, VIS
 timelocks, and Vision Exchange production remain **NO-GO**. The passing
@@ -379,6 +383,8 @@ The binding owner disposition is recorded in the
 The bounded authorization, local commits, validation, stop condition, and next
 review requirements are recorded in the
 [implementation status R2](exchange/VISION_STRICT_HEIGHT_V1_6_IMPLEMENTATION_STATUS_R2.md).
+The binding correction-checkpoint disposition is recorded in the
+[implementation R2 post-review owner acceptance](exchange/VISION_STRICT_HEIGHT_V1_6_IMPLEMENTATION_R2_POST_REVIEW_OWNER_ACCEPTANCE.md).
 The census evidence, owner testimony, completed signature threshold, and
 remaining downstream boundaries are recorded in the
 [census execution status](exchange/VISION_STRICT_HEIGHT_V1_6_CENSUS_EXECUTION_STATUS.md)

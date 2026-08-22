@@ -92,6 +92,7 @@ The proposed first proof pair is VIS/BTC.
 - [Strict-height implementation authority plan v1](VISION_STRICT_HEIGHT_V1_6_IMPLEMENTATION_AUTHORITY_PLAN_V1.md)
 - [Strict-height implementation scope map r2](VISION_STRICT_HEIGHT_V1_6_IMPLEMENTATION_SCOPE_MAP_R2.md)
 - [Strict-height implementation status r2](VISION_STRICT_HEIGHT_V1_6_IMPLEMENTATION_STATUS_R2.md)
+- [Strict-height implementation r2 post-review owner acceptance](VISION_STRICT_HEIGHT_V1_6_IMPLEMENTATION_R2_POST_REVIEW_OWNER_ACCEPTANCE.md)
 - [Strict-height implementation r2 authority manifest](review/VISION_STRICT_HEIGHT_V1_6_IMPLEMENTATION_R2_AUTHORITY_SHA256.txt)
 - [Strict-height implementation r2 review-input manifest](review/VISION_STRICT_HEIGHT_V1_6_IMPLEMENTATION_R2_REVIEW_INPUT_SHA256.txt)
 - [Strict-height independent re-review package v1.6-r2](VISION_STRICT_HEIGHT_V1_6_INDEPENDENT_REREVIEW_PACKAGE_R2.md)
